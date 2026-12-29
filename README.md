@@ -12,6 +12,16 @@ Track a sample order, check return eligibility or ask about shipping. Try “Whe
 
 Choose **Try Gemini** to opt in. Questions and sample order details then go through a [Cloudflare Worker](CLOUDFLARE.md) to Google. Use fictional data only. Google may use free-tier messages to improve its products. Visitors never need to enter a key. Look for **Gemini · AI reply** to confirm generation. If the secret is missing, the service is unavailable or the shared quota runs out, Clara shows **Store rules** instead.
 
+## How the live app works
+
+![Clara AI architecture showing GitHub Pages, the Cloudflare Worker, Google Gemini, API key protection, usage limits and the deployment workflow](Clara-AI-Architecture.png)
+
+[View the full-size diagram](Clara-AI-Architecture.png)
+
+When you ask about order **#10482**, the browser can look up its status from sample data. With **Try Gemini** enabled, the Cloudflare Worker checks the usage limits, looks up the order and sends the facts to Gemini. Gemini drafts a reply in your language. The Worker keeps the API key out of the browser.
+
+The bottom row shows how updates reach you. GitHub stores code changes made with Codex, GitHub Actions runs tests, and GitHub Pages and Cloudflare Workers Builds publish the interface and backend.
+
 ## Run locally
 
 Use Python 3.10 or newer. The app uses the Python standard library and a browser. No dependencies or API key are required for the demo.
