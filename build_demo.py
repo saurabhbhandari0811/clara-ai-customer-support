@@ -61,7 +61,7 @@ lookup = (
 config = root / "worker-url.txt"
 if config.exists():
     url = config.read_text().strip().rstrip("/")
-    if not re.fullmatch(r"https://clara-ai-support\.[a-z0-9-]+\.workers\.dev", url):
+    if not re.fullmatch(r"https://clara-ai-customer-support\.[a-z0-9-]+\.workers\.dev", url):
         raise ValueError("Expected the public Clara Worker origin")
     replace_section('const provider="On-device AI"', "function resetChat", "")
     replace_section(

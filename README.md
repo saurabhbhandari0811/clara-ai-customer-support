@@ -8,9 +8,9 @@ Track a sample order, check return eligibility or ask about shipping. Try “Whe
 
 ## Try the browser demo
 
-[Open the standalone demo file on GitHub](docs/index.html), click **Download raw file**, then open the downloaded HTML in your browser. No account, installation or API key is needed. Start with **Track my order** and select **#10482**.
+[Launch the demo](https://saurabhbhandari0811.github.io/clara-ai-customer-support/) and select **Track my order** → **#10482**. Store rules run locally by default.
 
-This version runs entirely in the browser. It uses sample orders and store rules. **Enable local AI** appears only when the browser reports a ready on-device language model for English replies. For Gemini or OpenAI, use the Python version below.
+Choose **Try Gemini** to opt in. Questions and sample order details then go through a [Cloudflare Worker](CLOUDFLARE.md) to Google. Use fictional data only. Google may use free-tier messages to improve its products. Visitors never need to enter a key. Look for **Gemini · AI reply** to confirm generation. If the secret is missing, the service is unavailable or the shared quota runs out, Clara shows **Store rules** instead.
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Open [localhost on port 3000](http://127.0.0.1:3000). On Windows, use `py server
 
 **New chat** clears the conversation and keeps simulated changes. Close the tab to reset the demo.
 
-## Try generative AI
+## Try generative AI locally
 
 Choose **Connect AI**, select a provider, enter a key in the dialog and choose **Test & connect**. The test sends a shipping question. Ask for the return policy as a short poem in Hindi and check the reply label.
 
@@ -42,7 +42,7 @@ Choose **Connect AI**, select a provider, enter a key in the dialog and choose *
 
 Use fictional data and a restricted test key on localhost or a trusted private HTTPS preview. Keys live in page memory and pass through the server to the selected provider. Disconnect or reload to clear the key. Never commit keys or paste them into chat.
 
-## How it works
+## How the Python version works
 
 1. The browser sends the message and current demo order context to the Python server.
 2. Keyword rules select a policy or order record and determine available actions.
@@ -59,7 +59,7 @@ Run `python3 -m unittest -v` from the project folder. Provider tests use simulat
 
 In the repository, open **Settings → Pages**. Under **Build and deployment**, select **Deploy from a branch**, then **main** and **/docs**. Save and wait for the Pages workflow to finish. Only the contents of `docs/` are served. No server, paid API or deployment secrets are required.
 
-After editing the interface, policy data or browser logic, run `python3 build_demo.py` and commit the updated `docs/index.html`. GitHub Pages republishes changes pushed to this folder.
+After editing the interface, policy data or browser logic, run `python3 build_demo.py` and commit the updated `docs/index.html` and `worker/store.mjs`. GitHub Pages republishes changes pushed to this folder.
 
 ## Scope
 
