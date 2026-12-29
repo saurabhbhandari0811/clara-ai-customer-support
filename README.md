@@ -4,6 +4,12 @@ An e-commerce support prototype that helps shoppers track orders, check return e
 
 ![Clara AI home screen with shortcuts for tracking, returns, shipping and human support](docs/clara.png)
 
+## Try the browser demo
+
+[Open the standalone demo file on GitHub](docs/index.html), click **Download raw file**, then open the downloaded HTML in your browser. No account, installation or API key is needed. Start with **Track my order** and select **#10482**.
+
+This version runs entirely in the browser. It uses sample orders and store rules. **Enable local AI** appears only when the browser reports a ready on-device language model for English replies. For Gemini or OpenAI, use the Python version below.
+
 ## Run locally
 
 Use Python 3.10 or newer. The app uses the Python standard library and a browser. No dependencies or API key are required for the demo.
@@ -46,6 +52,12 @@ Use fictional data and a restricted test key on localhost or a trusted private H
 ## Test
 
 Run `python3 -m unittest -v` from the project folder. Provider tests use simulated responses and require no network access. GitHub Actions runs the same tests on pushes and pull requests.
+
+## Publish on GitHub Pages
+
+In the repository, open **Settings → Pages**. Under **Build and deployment**, select **Deploy from a branch**, then **main** and **/docs**. Save and wait for the Pages workflow to finish. Only the contents of `docs/` are served. No server, paid API or deployment secrets are required.
+
+After editing the interface, policy data or browser logic, run `python3 build_demo.py` and commit the updated `docs/index.html`. GitHub Pages republishes changes pushed to this folder.
 
 ## Scope
 
