@@ -12,4 +12,8 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest -v
       - run: python build_demo.py
-      - run: git diff --exit-code -- docs/index.html
+      - run: git diff --exit-code -- docs/index.html worker/store.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --test worker/test.mjs

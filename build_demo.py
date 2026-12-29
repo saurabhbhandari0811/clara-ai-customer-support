@@ -1,6 +1,7 @@
 """Generate a standalone GitHub Pages demo using the local app's UI and data."""
 
 import json
+import re
 from pathlib import Path
 from server import orders, policies
 
@@ -51,5 +52,39 @@ data = json.dumps([policies, orders], ensure_ascii=False)
 html = html.replace(
     "<script>", "<script>\n      const [policies,orders] = " + data + ";"
 )
-assert "fetch(" not in html and "apiKey" not in html
+lookup = (
+    "function lookup" + (root / "demo.js").read_text().split("function lookup", 1)[1]
+)
+(root / "worker/store.mjs").write_text(
+    "export const [policies,orders] = " + data + ";\nexport " + lookup
+)
+config = root / "worker-url.txt"
+if config.exists():
+    url = config.read_text().strip().rstrip("/")
+    if not re.fullmatch(r"https://clara-ai-support\.[a-z0-9-]+\.workers\.dev", url):
+        raise ValueError("Expected the public Clara Worker origin")
+    replace_section('const provider="On-device AI"', "function resetChat", "")
+    replace_section(
+        "// Browser-only",
+        "function lookup",
+        (root / "cloud_chat.js").read_text().replace("WORKER_ENDPOINT", url + "/chat"),
+    )
+    replace_section(
+        "if (enabled &&",
+        "a.textContent = d.text;",
+        r"""if (enabled) {
+            a.textContent=d.text+"\n\nWaiting for Gemini…";
+            await cloudReply(d,payload);
+          }
+          """,
+    )
+    replace_section(
+        "This demo uses store rules.",
+        "Use fictional details only.",
+        "Try Gemini sends questions and sample order context to Google through Cloudflare after consent. ",
+    )
+    html = html.replace("Enable local AI", "Try Gemini")
+else:
+    assert "fetch(" not in html
+assert "apiKey" not in html
 (root / "docs/index.html").write_text(html, encoding="utf8")
