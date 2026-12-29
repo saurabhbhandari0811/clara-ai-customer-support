@@ -1,6 +1,8 @@
 # Clara AI
 
-An e-commerce support prototype that helps shoppers track orders, check return eligibility and get answers in their language. Try it with sample data or connect Google Gemini or OpenAI for generated replies.
+**[Launch Clara AI →](https://saurabhbhandari0811.github.io/clara-ai-customer-support/)** · Free demo · No sign-in or API key required
+
+Track a sample order, check return eligibility or ask about shipping. Try “Where is order #10482?” or “मेरे ऑर्डर #10482 की स्थिति क्या है?”
 
 ![Clara AI home screen with shortcuts for tracking, returns, shipping and human support](docs/clara.png)
 
