@@ -1,0 +1,52 @@
+# Clara AI
+
+An e-commerce support prototype that helps shoppers track orders, check return eligibility and get answers in their language. Try it with sample data or connect Google Gemini or OpenAI for generated replies.
+
+![Clara AI home screen with shortcuts for tracking, returns, shipping and human support](docs/clara.png)
+
+## Run locally
+
+Use Python 3.10 or newer. The app uses the Python standard library and a browser. No dependencies or API key are required for the demo.
+
+```sh
+python3 server.py
+```
+
+Open [localhost on port 3000](http://127.0.0.1:3000). On Windows, use `py server.py`. Stop the server with Ctrl+C.
+
+## Take a two-minute tour
+
+| Try this | What to look for |
+| --- | --- |
+| मेरे ऑर्डर #10482 की स्थिति क्या है? | The Everyday Tee is in transit. A Hindi status is available even without a model. |
+| Start a return, then choose #10456 | The Canvas Tote was delivered six days ago. Review the conditions and confirm the simulated request. |
+| Cancel #10501 | The order is still processing. Compare the available action with #10482. |
+| Talk to a human | Confirmation saves a transcript in this browser tab. No ticket leaves the app. |
+
+**New chat** clears the conversation and keeps simulated changes. Close the tab to reset the demo.
+
+## Try generative AI
+
+Choose **Connect AI**, select a provider, enter a key in the dialog and choose **Test & connect**. The test sends a shipping question. Ask for the return policy as a short poem in Hindi and check the reply label.
+
+- [Google AI Studio](https://aistudio.google.com/apikey) offers Gemini 3.1 Flash-Lite subject to project eligibility, region and quotas. Free-tier content may be used to improve Google products.
+- [OpenAI](https://platform.openai.com/api-keys) uses GPT-4.1 mini by default. API charges may apply.
+
+Use fictional data and a restricted test key on localhost or a trusted private HTTPS preview. Keys live in page memory and pass through the server to the selected provider. Disconnect or reload to clear the key. Never commit keys or paste them into chat.
+
+## How it works
+
+1. The browser sends the message and current demo order context to the Python server.
+2. Keyword rules select a policy or order record and determine available actions.
+3. The selected model drafts a reply using those facts. Store rules provide a fallback. Only a successful generation earns the AI reply label.
+4. The shopper confirms any changes. The browser records them in session storage.
+
+[Product decisions and evaluation plan](docs/product.md) · [Browser interface](index.html) · [Server](server.py)
+
+## Test
+
+Run `python3 -m unittest -v` from the project folder. Provider tests use simulated responses and require no network access. GitHub Actions runs the same tests on pushes and pull requests.
+
+## Scope
+
+This is a portfolio prototype. Orders, returns and support handoffs are simulated. The app handles one intent at a time. Language coverage varies by request. Public deployment would require authentication, server-side order authorization, managed credentials, rate limits, data protection and real commerce integrations.

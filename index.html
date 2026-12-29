@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Clara AI • Customer support</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #142240;
+        font:
+          15px Arial,
+          sans-serif;
+        background: linear-gradient(#fff 25%, #f6faff 70%, #daeaff);
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      button,
+      form,
+      nav,
+      .brand {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        padding: 24px 4%;
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        gap: 10px;
+      }
+      .brand span {
+        font-size: 14px;
+        letter-spacing: 0;
+        font-weight: 400;
+        color: #68758c;
+        border-left: 1px solid #ddd;
+        padding: 3px 14px;
+        margin-left: 6px;
+      }
+      button {
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #dce4f0;
+        border-radius: 24px;
+        padding: 11px 17px;
+        gap: 9px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      button:hover {
+        border-color: #648fff;
+        background: #f5f9ff;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        flex: none;
+      }
+      nav {
+        gap: 12px;
+      }
+      canvas {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 45%;
+        z-index: -1;
+      }
+      main,
+      footer {
+        width: min(790px, 92%);
+        margin: auto;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        display: flex;
+        flex-direction: column;
+      }
+      section {
+        text-align: center;
+        margin: auto 0;
+        padding: 24px 4px 45px;
+      }
+      .orb {
+        width: 92px;
+        height: 92px;
+        border-radius: 100%;
+        margin: auto;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 32% 17%, #a1f5ff, transparent 44%),
+          radial-gradient(circle at 85% 73%, #8b79ff, transparent 50%),
+          linear-gradient(140deg, #50caff, #0748fc 70%);
+        box-shadow:
+          inset 0 0 6px white,
+          0 10px 36px #407bff40;
+      }
+      .orb svg {
+        width: 51%;
+        height: 51%;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 49px);
+        letter-spacing: -2px;
+        margin: 26px 0 12px;
+      }
+      p {
+        color: #64738b;
+        font-size: 17px;
+        line-height: 1.5;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 13px;
+        margin-top: 42px;
+      }
+      .grid button {
+        border-radius: 18px;
+        flex-direction: column;
+        align-items: start;
+        padding: 19px;
+        gap: 19px;
+        background: #ffffffed;
+        box-shadow: 0 5px 14px #1e427509;
+        font-size: 15px;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+      .grid button:hover {
+        transform: translateY(-4px);
+      }
+      .grid svg {
+        width: 39px;
+        height: 39px;
+        padding: 9px;
+        border-radius: 12px;
+        color: #2668ef;
+        background: #eaf2ff;
+      }
+      .grid button:nth-child(2) svg {
+        color: #8053dd;
+        background: #f1ebff;
+      }
+      .grid button:nth-child(3) svg {
+        color: #078779;
+        background: #dff8f3;
+      }
+      .grid button:nth-child(4) svg {
+        color: #df7b27;
+        background: #fff1e0;
+      }
+      form {
+        background: white;
+        border-radius: 28px;
+        padding: 11px 12px 11px 25px;
+        box-shadow:
+          0 8px 40px #1f56aa21,
+          0 0 0 1px #d6e3fa;
+        gap: 10px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        font: 16px Arial;
+        border: none;
+        outline: none;
+        color: inherit;
+      }
+      form:focus-within {
+        outline: 2px solid #8ab2ff;
+      }
+      form button {
+        padding: 13px;
+        background: #2463ee;
+        color: white;
+        border: none;
+      }
+      form button:hover {
+        background: #164ccc;
+      }
+      footer {
+        text-align: center;
+        padding: 18px 3px 25px;
+      }
+      small {
+        display: block;
+        color: #516580;
+        margin-top: 16px;
+        font-size: 12px;
+      }
+      article {
+        padding: 17px 21px;
+        background: white;
+        border: 1px solid #dde7fa;
+        border-radius: 20px 20px 20px 4px;
+        max-width: 85%;
+        white-space: pre-line;
+        line-height: 1.55;
+        margin: 9px 0;
+        overflow-wrap: anywhere;
+      }
+      article.me {
+        align-self: end;
+        background: #2463ee;
+        color: white;
+        border-radius: 20px 20px 4px 20px;
+      }
+      article button {
+        margin-top: 10px;
+        color: #1554cd;
+      }
+      dialog {
+        border: none;
+        border-radius: 22px;
+        padding: 30px;
+        color: inherit;
+        width: min(430px, 94%);
+      }
+      dialog::backdrop {
+        background: #13244855;
+      }
+      dialog button {
+        margin-top: 15px;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      @media (max-width: 700px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          margin-top: 24px;
+          gap: 9px;
+        }
+        .grid button {
+          gap: 10px;
+          padding: 13px;
+          font-size: 14px;
+        }
+        .brand span {
+          display: none;
+        }
+        .orb {
+          width: 70px;
+          height: 70px;
+        }
+        section {
+          padding: 12px 0;
+        }
+        header {
+          padding: 16px;
+        }
+        p {
+          font-size: 15px;
+        }
+        footer {
+          padding-bottom: 14px;
+        }
+        h1 {
+          margin-top: 18px;
+        }
+        nav {
+          gap: 6px;
+        }
+      }
+      #connect {
+        color: #1851b9;
+      }
+      #secret {
+        display: block;
+        border: 1px solid #abc;
+        padding: 12px;
+        width: 100%;
+        border-radius: 10px;
+        margin-top: 16px;
+      }
+      #notice {
+        color: #992e24;
+      }
+      #linkbox button {
+        display: inline-block;
+      }
+      @media (max-width: 520px) {
+        header {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        nav button {
+          font-size: 12px;
+          padding: 10px;
+        }
+        .brand {
+          font-size: 19px;
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <header>
+      <div class="brand">
+        <svg
+          style="width: 35px; height: 35px"
+          viewBox="0 0 36 36"
+          fill="#2563ef"
+        >
+          <path
+            d="M31 9A15 15 0 1 0 31 27"
+            stroke="#2563ef"
+            fill="none"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <path
+            d="M21 10Q22 17 29 18Q22 19 21 26Q20 19 13 18Q20 17 21 10"
+          /></svg
+        >Clara AI<span>Support assistant</span>
+      </div>
+      <nav>
+        <button id="connect">Connect AI</button
+        ><button onclick="resetChat()">
+          <i data-i="M12 5v14M5 12h14"></i>New chat</button
+        ><button
+          aria-label="About this demo"
+          onclick="info.showModal()"
+          style="padding: 11px"
+        >
+          <i
+            data-i="M12 11v6M12 7v.4M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"
+          ></i>
+        </button>
+      </nav>
+    </header>
+    <main aria-live="polite">
+      <section>
+        <div class="orb">
+          <svg viewBox="0 0 50 50" fill="white">
+            <path
+              d="M21 6Q24 23 40 26Q24 29 21 46Q18 29 2 26Q18 23 21 6M39 0Q40 9 49 10Q40 11 39 20Q38 11 29 10Q38 9 39 0"
+            />
+          </svg>
+        </div>
+        <h1>How can I help you today?</h1>
+        <p>
+          I’m Clara AI, your shopping assistant. Ask me about orders, returns,
+          or products.
+        </p>
+        <div class="grid">
+          <button onclick="ask('Track my order')">
+            <i
+              data-i="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"
+            ></i
+            >Track my order
+          </button>
+          <button onclick="ask('Start a return')">
+            <i data-i="M3 10h12a6 6 0 0 1 0 12h-5M9 4l-6 6 6 6"></i>Start a
+            return
+          </button>
+          <button onclick="ask('What are my shipping options?')">
+            <i
+              data-i="M2 17V5h12v12H8M14 9h5l3 5v3h-2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
+            ></i
+            >Shipping info
+          </button>
+          <button onclick="ask('Can I talk to a human?')">
+            <i
+              data-i="M3 14v-3a9 9 0 0 1 18 0v6q0 5-9 5M3 12h4v7H5q-2 0-2-2zM21 12h-4v7h3"
+            ></i
+            >Talk to a human
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <form>
+        <input
+          aria-label="Message Clara AI"
+          placeholder="Ask me anything..."
+          required
+          maxlength="1000"
+          autocomplete="off"
+        /><button aria-label="Send">
+          <i data-i="M12 21V3M4 11l8-8 8 8"></i>
+        </button>
+      </form>
+      <small
+        >Demo store · AI can make mistakes. Please check important
+        details.</small
+      >
+    </footer>
+    <dialog id="linkbox">
+      <h2>Connect AI</h2>
+      <label
+        >Provider
+        <select
+          id="pick"
+          style="
+            font: inherit;
+            padding: 9px;
+            border-radius: 9px;
+            margin-bottom: 16px;
+          "
+        >
+          <option value="Gemini">Google Gemini</option>
+          <option>OpenAI</option>
+        </select></label
+      >
+      <p id="googleHelp">
+        Get a key from
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noreferrer"
+          >Google AI Studio</a
+        >. Choose a Free Tier project without billing for Gemini 3.1 Flash-Lite.
+        Regional and quota limits apply. Google may use free-tier content to
+        improve its products.
+      </p>
+      <p id="openHelp" hidden>
+        Use an
+        <a
+          href="https://platform.openai.com/api-keys"
+          target="_blank"
+          rel="noreferrer"
+          >OpenAI project key</a
+        >
+        with Responses API access. API charges apply.
+      </p>
+      <small
+        >Use fictional details only. Clara AI sends your key through this server
+        to the selected provider. The key stays in page memory until you
+        disconnect or reload.</small
+      >
+      <input
+        id="secret"
+        type="password"
+        autocomplete="off"
+        placeholder="Gemini API key"
+        aria-label="API key"
+      />
+      <button id="disconnect" style="display: none">Disconnect</button
+      ><small id="notice" role="status"></small
+      ><button id="verify">Test &amp; connect</button>
+      <button id="closebox">Close</button>
+    </dialog>
+    <dialog id="info">
+      <h2>About Clara AI</h2>
+      <p>
+        Use sample orders #10482 (in transit), #10456 (delivered) or #10501
+        (processing). Try asking about tee sizes or washing instructions.<br /><br />Actions
+        are simulated in this tab. Replies use store rules unless a model is
+        configured. With a model enabled, messages may be sent to your selected
+        provider. Use fictional details only.
+      </p>
+      <button onclick="info.close()">Got it</button>
+    </dialog>
+    <script>
+      document
+        .querySelectorAll("i")
+        .forEach(
+          (i) =>
+            (i.outerHTML =
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+              i.dataset.i +
+              '"/></svg>'),
+        );
+      const c = document.querySelector("canvas"),
+        ctx = c.getContext("2d");
+      function waves() {
+        let w = (c.width = innerWidth * 2),
+          h = (c.height = innerHeight * 0.9);
+        for (let j = 0; j < 3; j++)
+          for (let k = 0; k < 125; k++) {
+            ctx.beginPath();
+            for (let x = 0; x <= 1.01; x += 0.004) {
+              let y =
+                0.46 +
+                0.23 * Math.sin(x * 6 - 1 + j * 0.65) +
+                0.16 * Math.sin(x * 10 + 3 + j * 0.9) +
+                k * 0.004 +
+                0.13 * Math.cos(x * 9 + k * 0.016 + j);
+              ctx.lineTo(x * w, y * h);
+            }
+            ctx.strokeStyle = ["#468dff39", "#60cfff44", "#897aff35"][j];
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+      }
+      waves();
+      onresize = waves;
+      const main = document.querySelector("main"),
+        input = document.querySelector("input"),
+        form = document.querySelector("form");
+      const welcome = main.innerHTML;
+      let apiKey = "",
+        provider = "Demo";
+      function resetChat() {
+        if (busy) return;
+        main.innerHTML = welcome;
+        input.value = "";
+        state = { actions: state.actions };
+      }
+      connect.onclick = () => {
+        if (busy) return;
+        pick.value = apiKey ? provider : "Gemini";
+        pick.onchange();
+        disconnect.style.display = apiKey ? "inline-block" : "none";
+        notice.textContent = "";
+        linkbox.showModal();
+      };
+      pick.onchange = () => {
+        googleHelp.hidden = pick.value !== "Gemini";
+        openHelp.hidden = !googleHelp.hidden;
+        secret.value = "";
+        notice.textContent = "";
+        secret.placeholder = pick.value + " API key";
+      };
+      disconnect.onclick = () => {
+        provider = "Demo";
+        apiKey = "";
+        connect.textContent = "Connect AI";
+        linkbox.close();
+      };
+      closebox.onclick = () => linkbox.close();
+      linkbox.onclose = () => (secret.value = "");
+      linkbox.oncancel = (e) => {
+        if (verify.disabled) e.preventDefault();
+      };
+      verify.onclick = async () => {
+        const k = secret.value.trim();
+        if (!k || k.startsWith("sk-") !== (pick.value === "OpenAI")) {
+          notice.textContent = "Enter a " + pick.value + " API key.";
+          return;
+        }
+        secret.value = "";
+        verify.disabled =
+          pick.disabled =
+          disconnect.disabled =
+          closebox.disabled =
+            true;
+        notice.textContent = "Testing a sample shipping question…";
+        try {
+          const r = await fetch("/chat", {
+            signal: AbortSignal.timeout(16000),
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              provider: pick.value,
+              apiKey: k,
+              q: "What does express shipping cost?",
+            }),
+          });
+          const d = await r.json();
+          if (d.generated) {
+            apiKey = k;
+            provider = pick.value;
+            connect.textContent = provider + " · Connected";
+            linkbox.close();
+            document.querySelector("section")?.remove();
+            bubble(d.text + "\n\n" + provider + " · Shipping test");
+          } else notice.textContent = d.error || "Unable to verify OpenAI.";
+        } catch {
+          notice.textContent = "Connection failed. Please retry.";
+        } finally {
+          verify.disabled =
+            pick.disabled =
+            disconnect.disabled =
+            closebox.disabled =
+              false;
+        }
+      };
+      let state = { actions: JSON.parse(sessionStorage.actions || "{}") },
+        busy = false;
+      function bubble(t, me = false) {
+        let a = document.createElement("article");
+        a.textContent = t;
+        if (me) a.className = "me";
+        main.append(a);
+        main.scrollTop = main.scrollHeight;
+        return a;
+      }
+      function option(a, t, fn) {
+        let b = document.createElement("button");
+        b.textContent = t;
+        b.onclick = fn;
+        a.append(b);
+      }
+      function disable() {
+        main.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      }
+      async function ask(q) {
+        if (busy || !q.trim()) return;
+        busy = true;
+        connect.disabled = true;
+        document.querySelector("section")?.remove();
+        disable();
+        bubble(q, true);
+        let a = bubble("Checking store information…");
+        const payload = { ...state, q };
+        async function request(mode, key, limit) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), limit);
+          try {
+            const r = await fetch("/chat", {
+              method: "POST",
+              signal: controller.signal,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...payload, provider: mode, apiKey: key }),
+            });
+            if (!r.ok) throw Error();
+            return await r.json();
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+        form.querySelector("button").disabled = true;
+        try {
+          let d;
+          if (apiKey) {
+            const fallback = request("Demo", "", 5000).catch(() => null);
+            let waiting = true;
+            fallback.then((local) => {
+              if (waiting && local) {
+                a.textContent = local.text;
+                const note = document.createElement("small");
+                note.textContent =
+                  "Store rules · Waiting for " + provider + "…";
+                a.append(note);
+                main.scrollTop = main.scrollHeight;
+              }
+            });
+            try {
+              d = await request(provider, apiKey, 15000);
+            } catch (err) {
+              d = await fallback;
+              if (!d) throw err;
+              d.error =
+                provider +
+                (err.name === "AbortError"
+                  ? " timed out."
+                  : " could not be reached.");
+            } finally {
+              waiting = false;
+            }
+          } else d = await request("Demo", "", 6000);
+          a.textContent = d.text;
+          state.intent = d.intent;
+          state.oid = d.oid;
+          if (!/^#?\d+$/.test(q)) state.exchange = /exchange|swap/i.test(q);
+          if (d.source) {
+            let s = document.createElement("small");
+            s.textContent =
+              d.source +
+              " · " +
+              (d.generated
+                ? d.provider + " · AI reply"
+                : "Store rules" + (d.error ? " · " + d.error : ""));
+            a.append(s);
+          }
+          if (d.error) option(a, "Retry with " + provider, () => ask(q));
+          d.choices?.forEach((id, i) =>
+            option(
+              a,
+              "#" + id + " · " + ["In transit", "Delivered", "Processing"][i],
+              () => ask("#" + id),
+            ),
+          );
+          if (d.action)
+            option(a, d.action, () => {
+              disable();
+              let confirm = bubble("Confirm “" + d.action + "” in this demo?");
+              option(confirm, "Confirm", () => {
+                disable();
+                if (d.action === "Contact support") {
+                  sessionStorage.ticket = main.innerText;
+                  bubble("Demo ticket saved in this tab. No message was sent.");
+                } else {
+                  state.actions[d.oid] = {
+                    "Cancel order": "Canceled",
+                    "Request return": "Return requested",
+                    "Request exchange": "Exchange requested",
+                  }[d.action];
+                  sessionStorage.actions = JSON.stringify(state.actions);
+                  bubble("Demo order #" + d.oid + " · " + state.actions[d.oid]);
+                }
+              });
+              option(confirm, "Go back", () => {
+                confirm.remove();
+                a.querySelector("button").disabled = false;
+              });
+              main.scrollTop = main.scrollHeight;
+            });
+        } catch {
+          a.textContent = "Couldn’t reach Clara AI. Please try again.";
+          option(a, "Retry", () => ask(q));
+        } finally {
+          form.querySelector("button").disabled = false;
+          busy = false;
+          connect.disabled = false;
+          main.scrollTop = main.scrollHeight;
+        }
+      }
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (!busy) {
+          ask(input.value.trim());
+          input.value = "";
+        }
+      };
+    </script>
+  </body>
+</html>

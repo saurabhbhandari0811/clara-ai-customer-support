@@ -1,0 +1,12 @@
+.env*
+*.pem
+*.key
+*credentials*.json
+*secret*.json
+*.zip
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.DS_Store
