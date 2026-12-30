@@ -8,6 +8,8 @@ Track a sample order, check return eligibility or ask about shipping. Try “Whe
 
 **V1.1 · [Explore the Cloudflare D1 database](DATABASE.md)** — Try “Track #10200” to look up a two-item order without using Gemini. Only use fictional order numbers.
 
+**V1.2 · [Semantic search and RAG](RAG.md)** — With the search index configured, choose Try Gemini, ask about the Canvas Tote price and expand Retrieved sources.
+
 ## Try the browser demo
 
 [Launch the demo](https://saurabhbhandari0811.github.io/clara-ai-customer-support/) and select **Track my order** → **#10482**. Order numbers are sent to the Worker for D1 lookup. Policy rules run locally by default.

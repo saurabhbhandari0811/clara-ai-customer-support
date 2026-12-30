@@ -4,6 +4,8 @@
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "preview_urls": false,
+  "ai": {"binding":"AI"},
+  "vectorize": [{"binding":"KNOWLEDGE","index_name":"clara-knowledge-v12"}],
   "d1_databases": [{ "binding": "CLARA_DB" }],
   "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
   "observability": { "enabled": false },

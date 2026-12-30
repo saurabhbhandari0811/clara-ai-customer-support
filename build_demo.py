@@ -86,14 +86,17 @@ if config.exists():
     replace_section(
         "This demo uses store rules.",
         "Use fictional details only.",
-        "Try Gemini sends questions and sample order context to Google through Cloudflare after consent. ",
+        "Try Gemini sends questions to Cloudflare Workers AI for semantic search and Google Gemini for replies. Expand Retrieved sources to inspect the passages. ",
     )
+    html = html.replace(
+        "a.append(s);", "a.append(s); showSources(a,d.sources);"
+    ).replace("Ask me anything...", "Try #10200 or enable Gemini for product prices")
     html = html.replace("Enable local AI", "Try Gemini").replace(
         "const d = lookup(payload);", "const d = await databaseLookup(payload);"
     )
     html = html.replace(
         "Free demo · Sample orders only · No API key required",
-        "V1.1 · Try #10200 · Order numbers go to Cloudflare. Use sample data only.",
+        "V1.2 · Sample data only · Order numbers go to Cloudflare.",
     )
     html = html.replace(
         "Use sample orders",

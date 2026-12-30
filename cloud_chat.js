@@ -4,7 +4,7 @@ connect.onclick = () => {
   if (
     !enabled &&
     !confirm(
-      "Send your question and sample order context through Cloudflare to Google Gemini? Google may use free-tier messages to improve products. Use fictional details only.",
+      "Send your question and sample order context to Cloudflare Workers AI for semantic search and Google Gemini for replies? Google may use free-tier messages to improve products. Use fictional details only.",
     )
   )
     return;
@@ -23,7 +23,7 @@ async function cloudReply(d, payload) {
       body: JSON.stringify(payload),
       credentials: "omit",
       redirect: "error",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(20000),
     });
     if (response.status === 429) {
       d.error = "Gemini limit reached. Please try later.";
@@ -34,6 +34,15 @@ async function cloudReply(d, payload) {
     if (!result.generated || result.provider !== "Gemini" || !result.text)
       throw Error();
     Object.assign(d, { text: result.text, generated: true, provider });
+    if (result.retrieval === "vectorize" && result.sources?.length) {
+      d.source = "Vectorize";
+      d.sources = result.sources;
+    } else if (result.retrieval) {
+      d.source =
+        result.retrieval === "no-match"
+          ? "Store guide (no close match)"
+          : "Store guide (search unavailable)";
+    }
   } catch {
     d.error = "Gemini unavailable. Showing store rules.";
   }
@@ -73,4 +82,24 @@ async function databaseLookup(payload) {
     d.source = "Saved example · " + d.source;
     return d;
   }
+}
+
+function showSources(a, sources) {
+  if (!sources?.length) return;
+  const box = document.createElement("details");
+  box.style.cssText =
+    "border-top:1px solid #dce4f0;margin-top:12px;padding-top:10px;font-size:14px";
+  const summary = document.createElement("summary");
+  summary.style.cssText = "color:#1851b9;cursor:pointer;font-weight:600";
+  summary.textContent = "Retrieved sources (" + sources.length + ")";
+  box.append(summary);
+  for (const source of sources) {
+    const title = document.createElement("strong");
+    title.style.cssText = "display:block;margin-top:12px";
+    title.textContent = source.title;
+    const content = document.createElement("div");
+    content.textContent = source.body;
+    box.append(title, content);
+  }
+  a.append(box);
 }
