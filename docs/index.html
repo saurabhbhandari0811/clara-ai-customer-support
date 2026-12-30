@@ -402,13 +402,13 @@
         </button>
       </form>
       <small
-        >Free demo · Sample orders only · No API key required</small
+        >V1.1 · Try #10200 · Order numbers go to Cloudflare. Use sample data only.</small
       >
     </footer>
     <dialog id="info">
       <h2>About Clara AI</h2>
       <p>
-        Use sample orders #10482 (in transit), #10456 (delivered) or #10501
+        Explore 500 fictional orders (#10002–#10501). Order numbers go to Cloudflare D1 through the Worker. Changes stay in this tab. Use sample orders #10482 (in transit), #10456 (delivered) or #10501
         (processing). Try asking about tee sizes or washing instructions.<br /><br />Actions
         are simulated in this tab. Try Gemini sends questions and sample order context to Google through Cloudflare after consent. Use fictional details only.
       </p>
@@ -499,7 +499,43 @@ async function cloudReply(d, payload) {
     d.error = "Gemini unavailable. Showing store rules.";
   }
 }
-function lookup({ q, actions, oid, intent, exchange }) {
+
+async function databaseLookup(payload) {
+  const id = payload.q.match(/\b\d{4,}\b/)?.[0] || payload.oid;
+  if (
+    !id ||
+    !/^10[0-9]{3}$/.test(id) ||
+    Number(id) < 10002 ||
+    Number(id) > 10501
+  )
+    return lookup(payload);
+  try {
+    const r = await fetch("https://clara-ai-customer-support.saurabh-bhandari08.workers.dev/orders/" + id, {
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) throw Error();
+    const { order } = await r.json();
+    if (!Array.isArray(order) || order.length !== 3) throw Error();
+    const d = lookup(payload, { [id]: order });
+    if (d.oid && [1, 2, 3].includes(d.intent))
+      d.source = "Cloudflare D1 · " + d.source;
+    return d;
+  } catch {
+    const d = lookup({ ...payload });
+    if (!orders[id])
+      return {
+        source: "Demo orders",
+        text: "Database temporarily unavailable. Try again or choose a saved example.",
+        choices: ["10482", "10456", "10501"],
+        offline: true,
+      };
+    d.source = "Saved example · " + d.source;
+    return d;
+  }
+}
+function lookup({ q, actions, oid, intent, exchange }, catalog = orders) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;
   const selected = [6, 3, 1, 5, 4, 0, 2].find((i) =>
@@ -523,7 +559,7 @@ function lookup({ q, actions, oid, intent, exchange }) {
     (intent === 1 && /policy|window|how long/i.test(q))
   )
     return d;
-  if (!orders[oid])
+  if (!catalog[oid])
     return {
       ...d,
       choices: ["10482", "10456", "10501"],
@@ -531,7 +567,7 @@ function lookup({ q, actions, oid, intent, exchange }) {
         (oid ? "I couldn’t find that order. " : "") +
         "Choose a sample order below or enter its number.",
     };
-  const [item, status, detail] = orders[oid];
+  const [item, status, detail] = catalog[oid];
   d.text =
     "Order #" +
     oid +
@@ -602,8 +638,8 @@ let state = { actions: JSON.parse(sessionStorage.actions || "{}") },
         const payload = { ...state, q };
         form.querySelector("button").disabled = true;
         try {
-          const d = lookup(payload);
-          if (enabled) {
+          const d = await databaseLookup(payload);
+          if (enabled && !d.offline) {
             a.textContent=d.text+"\n\nWaiting for Gemini…";
             await cloudReply(d,payload);
           }

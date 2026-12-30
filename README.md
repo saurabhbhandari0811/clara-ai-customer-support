@@ -6,9 +6,11 @@ Track a sample order, check return eligibility or ask about shipping. Try “Whe
 
 ![Clara AI home screen with shortcuts for tracking, returns, shipping and human support](docs/clara.png)
 
+**V1.1 · [Explore the Cloudflare D1 database](DATABASE.md)** — Try “Track #10200” to look up a two-item order without using Gemini. Only use fictional order numbers.
+
 ## Try the browser demo
 
-[Launch the demo](https://saurabhbhandari0811.github.io/clara-ai-customer-support/) and select **Track my order** → **#10482**. Store rules run locally by default.
+[Launch the demo](https://saurabhbhandari0811.github.io/clara-ai-customer-support/) and select **Track my order** → **#10482**. Order numbers are sent to the Worker for D1 lookup. Policy rules run locally by default.
 
 Choose **Try Gemini** to opt in. Questions and sample order details then go through a [Cloudflare Worker](CLOUDFLARE.md) to Google. Use fictional data only. Google may use free-tier messages to improve its products. Visitors never need to enter a key. Look for **Gemini · AI reply** to confirm generation. If the secret is missing, the service is unavailable or the shared quota runs out, Clara shows **Store rules** instead.
 
@@ -18,7 +20,7 @@ Choose **Try Gemini** to opt in. Questions and sample order details then go thro
 
 [View the full-size diagram](Clara-AI-Architecture.png)
 
-When you ask about order **#10482**, the browser can look up its status from sample data. With **Try Gemini** enabled, the Cloudflare Worker checks the usage limits, looks up the order and sends the facts to Gemini. Gemini drafts a reply in your language. The Worker keeps the API key out of the browser.
+When you ask about order **#10482**, the browser asks the Cloudflare Worker to look up its status in D1. With **Try Gemini** enabled, the Cloudflare Worker checks the usage limits, looks up the order and sends the facts to Gemini. Gemini drafts a reply in your language. The Worker keeps the API key out of the browser.
 
 The bottom row shows how updates reach you. GitHub stores code changes made with Codex, GitHub Actions runs tests, and GitHub Pages and Cloudflare Workers Builds publish the interface and backend.
 

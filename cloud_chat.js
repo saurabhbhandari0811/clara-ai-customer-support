@@ -38,3 +38,39 @@ async function cloudReply(d, payload) {
     d.error = "Gemini unavailable. Showing store rules.";
   }
 }
+
+async function databaseLookup(payload) {
+  const id = payload.q.match(/\b\d{4,}\b/)?.[0] || payload.oid;
+  if (
+    !id ||
+    !/^10[0-9]{3}$/.test(id) ||
+    Number(id) < 10002 ||
+    Number(id) > 10501
+  )
+    return lookup(payload);
+  try {
+    const r = await fetch("ORDER_ENDPOINT/" + id, {
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) throw Error();
+    const { order } = await r.json();
+    if (!Array.isArray(order) || order.length !== 3) throw Error();
+    const d = lookup(payload, { [id]: order });
+    if (d.oid && [1, 2, 3].includes(d.intent))
+      d.source = "Cloudflare D1 · " + d.source;
+    return d;
+  } catch {
+    const d = lookup({ ...payload });
+    if (!orders[id])
+      return {
+        source: "Demo orders",
+        text: "Database temporarily unavailable. Try again or choose a saved example.",
+        choices: ["10482", "10456", "10501"],
+        offline: true,
+      };
+    d.source = "Saved example · " + d.source;
+    return d;
+  }
+}

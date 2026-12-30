@@ -37,7 +37,7 @@ async function generate(d, q) {
     session?.destroy();
   }
 }
-function lookup({ q, actions, oid, intent, exchange }) {
+function lookup({ q, actions, oid, intent, exchange }, catalog = orders) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;
   const selected = [6, 3, 1, 5, 4, 0, 2].find((i) =>
@@ -61,7 +61,7 @@ function lookup({ q, actions, oid, intent, exchange }) {
     (intent === 1 && /policy|window|how long/i.test(q))
   )
     return d;
-  if (!orders[oid])
+  if (!catalog[oid])
     return {
       ...d,
       choices: ["10482", "10456", "10501"],
@@ -69,7 +69,7 @@ function lookup({ q, actions, oid, intent, exchange }) {
         (oid ? "I couldn’t find that order. " : "") +
         "Choose a sample order below or enter its number.",
     };
-  const [item, status, detail] = orders[oid];
+  const [item, status, detail] = catalog[oid];
   d.text =
     "Order #" +
     oid +

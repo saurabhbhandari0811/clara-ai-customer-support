@@ -16,6 +16,15 @@ export async function handle(req, env, reserve, send = fetch) {
       service: "Clara AI",
       configured: !!env.GEMINI_API_KEY,
     });
+  const match = path.match(/^\/orders\/(10[0-9]{3})$/);
+  if (match && req.method === "GET") {
+    try {
+      const order = await env.readOrder(match[1]);
+      return order ? reply(200, { order, source: "D1" }) : reply(404);
+    } catch {
+      return reply(503);
+    }
+  }
   if (path !== "/chat") return reply(404);
   if (req.headers.get("origin") !== origin) return reply(403);
   if (req.method === "OPTIONS")
@@ -46,7 +55,12 @@ export async function handle(req, env, reserve, send = fetch) {
       )
     )
       return reply(400);
-    const d = lookup({ q, oid, intent, actions, exchange: exchange === true });
+    const id = q.match(/\b\d{4,}\b/)?.[0] || oid;
+    const record = id && env.readOrder ? await env.readOrder(id) : null;
+    const d = lookup(
+      { q, oid, intent, actions, exchange: exchange === true },
+      record ? { [id]: record } : undefined,
+    );
     if (!(await reserve())) return reply(429);
     const facts =
       d.source === "Support guide" ? policies.map((p) => p[2]) : d.text;

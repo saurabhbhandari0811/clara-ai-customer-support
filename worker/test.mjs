@@ -71,3 +71,40 @@ test("per-minute and UTC daily limits reset independently", () => {
   assert.ok(reserveSlot(sql, "b", 86400000));
   db.close();
 });
+test("D1 facts are used for Gemini and customer fields stay private", async () => {
+  const bound = {
+    ...env,
+    readOrder: async (id) =>
+      id === "10200"
+        ? [
+            "Everyday Tee, Alpine Backpack",
+            "In transit",
+            "Expected in two business days.",
+          ]
+        : null,
+  };
+  const res = await handle(
+    request("track #10200"),
+    bound,
+    () => true,
+    (_, opt) => {
+      assert.match(opt.body, /Alpine Backpack/);
+      return Response.json({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: { parts: [{ text: "On its way." }] },
+          },
+        ],
+      });
+    },
+  );
+  assert.equal(res.status, 200);
+  const get = (id) =>
+    handle(new Request("https://example.org/orders/" + id), bound, () => false);
+  assert.deepEqual(Object.keys(await (await get("10200")).json()), [
+    "order",
+    "source",
+  ]);
+  assert.equal((await get("99999")).status, 404);
+});

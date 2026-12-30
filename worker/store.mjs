@@ -1,5 +1,5 @@
 export const [policies,orders] = [[["Shipping guide", "ship|delivery|deliver|arrive|express|international", "Standard US shipping takes 3–5 business days and is free over $75, otherwise $6. Express takes 1–2 business days and costs $15. We currently ship within the US."], ["Returns & exchanges", "return|exchange|refund|send back|swap", "Unused items with tags can be returned or exchanged within 30 days of delivery. Return labels are free. Refunds take 5–7 business days after inspection."], ["Order tracking", "track|where|status|package|order|parcel", "Tracking updates may take up to 24 hours to appear after dispatch."], ["Order changes", "cancel|address|change my order", "Only processing orders can be canceled. Address changes require a support specialist."], ["Product care", "wash|clean|care|material|fabric", "Our 100% cotton Everyday Tee can be machine washed cold and air dried. Spot clean the Canvas Tote with mild soap."], ["Size guide", "siz|fit|measure", "Everyday Tee runs true to size. Chest measurements in inches are S 35–37, M 38–40, L 41–43 and XL 44–46."], ["Customer care", "agent|human|person|support|damaged|broken|missing|wrong item", "A support specialist can review this. For damaged items, keep the packaging and a photo of the damage."]], {"10482": ["Everyday Tee", "In transit", "Expected in two business days."], "10456": ["Canvas Tote", "Delivered", "Delivered 6 days ago."], "10501": ["Everyday Tee", "Processing", "Dispatch expected tomorrow."]}];
-export function lookup({ q, actions, oid, intent, exchange }) {
+export function lookup({ q, actions, oid, intent, exchange }, catalog = orders) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;
   const selected = [6, 3, 1, 5, 4, 0, 2].find((i) =>
@@ -23,7 +23,7 @@ export function lookup({ q, actions, oid, intent, exchange }) {
     (intent === 1 && /policy|window|how long/i.test(q))
   )
     return d;
-  if (!orders[oid])
+  if (!catalog[oid])
     return {
       ...d,
       choices: ["10482", "10456", "10501"],
@@ -31,7 +31,7 @@ export function lookup({ q, actions, oid, intent, exchange }) {
         (oid ? "I couldn’t find that order. " : "") +
         "Choose a sample order below or enter its number.",
     };
-  const [item, status, detail] = orders[oid];
+  const [item, status, detail] = catalog[oid];
   d.text =
     "Order #" +
     oid +

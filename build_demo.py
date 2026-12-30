@@ -61,18 +61,23 @@ lookup = (
 config = root / "worker-url.txt"
 if config.exists():
     url = config.read_text().strip().rstrip("/")
-    if not re.fullmatch(r"https://clara-ai-customer-support\.[a-z0-9-]+\.workers\.dev", url):
+    if not re.fullmatch(
+        r"https://clara-ai-customer-support\.[a-z0-9-]+\.workers\.dev", url
+    ):
         raise ValueError("Expected the public Clara Worker origin")
     replace_section('const provider="On-device AI"', "function resetChat", "")
     replace_section(
         "// Browser-only",
         "function lookup",
-        (root / "cloud_chat.js").read_text().replace("WORKER_ENDPOINT", url + "/chat"),
+        (root / "cloud_chat.js")
+        .read_text()
+        .replace("WORKER_ENDPOINT", url + "/chat")
+        .replace("ORDER_ENDPOINT", url + "/orders"),
     )
     replace_section(
         "if (enabled &&",
         "a.textContent = d.text;",
-        r"""if (enabled) {
+        r"""if (enabled && !d.offline) {
             a.textContent=d.text+"\n\nWaiting for Gemini…";
             await cloudReply(d,payload);
           }
@@ -83,7 +88,17 @@ if config.exists():
         "Use fictional details only.",
         "Try Gemini sends questions and sample order context to Google through Cloudflare after consent. ",
     )
-    html = html.replace("Enable local AI", "Try Gemini")
+    html = html.replace("Enable local AI", "Try Gemini").replace(
+        "const d = lookup(payload);", "const d = await databaseLookup(payload);"
+    )
+    html = html.replace(
+        "Free demo · Sample orders only · No API key required",
+        "V1.1 · Try #10200 · Order numbers go to Cloudflare. Use sample data only.",
+    )
+    html = html.replace(
+        "Use sample orders",
+        "Explore 500 fictional orders (#10002–#10501). Order numbers go to Cloudflare D1 through the Worker. Changes stay in this tab. Use sample orders",
+    )
 else:
     assert "fetch(" not in html
 assert "apiKey" not in html
