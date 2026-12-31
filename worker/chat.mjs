@@ -1,3 +1,4 @@
+import { retrieve } from "./retrieve.mjs";
 import { classify } from "./intent.mjs";
 import { route } from "./route.mjs";
 import { policies } from "./store.mjs";
@@ -29,12 +30,13 @@ export async function handle(req, env, reserve, send = fetch) {
       return reply(503);
     }
   }
-  if (path !== "/chat" && path !== "/intent") return reply(404);
+  if (path !== "/chat" && path !== "/intent" && path !== "/retrieve")
+    return reply(404);
   if (req.headers.get("origin") !== origin) return reply(403);
   if (req.method === "OPTIONS")
     return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return reply(405);
-  if (!env.GEMINI_API_KEY) return reply(503);
+  if (path !== "/retrieve" && !env.GEMINI_API_KEY) return reply(503);
   const size = Number(req.headers.get("content-length"));
   if (
     !(size > 0 && size <= 4096) ||
@@ -69,6 +71,10 @@ export async function handle(req, env, reserve, send = fetch) {
           ? "Clara’s five-call minute limit reached. Try again in a minute."
           : "Clara’s daily limit reached. Resets at 00:00 UTC.";
       return false;
+    }
+    if (path === "/retrieve") {
+      if (!(await takeSlot())) return reply(429, { error: reason });
+      return retrieve(q.trim(), env, reply);
     }
     async function generate(body) {
       const res = await send(url, {

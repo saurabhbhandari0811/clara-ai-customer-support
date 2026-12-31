@@ -296,3 +296,48 @@ test("quota endpoint is read-only and error reasons distinguish Google and Clara
     assert.match((await response.json()).error, pattern);
   }
 });
+
+test("retrieval preserves raw Vectorize scores, rank and source without Gemini", async () => {
+  const req = () =>
+    new Request("https://example.org/retrieve", request("Returns?"));
+  const meta = {
+    market: "UK",
+    version: "1.0",
+    status: "draft",
+    text: "policy",
+    source: "policies/uk/02-returns.md",
+  };
+  const vector = Array(1024).fill(0.1);
+  const bound = {
+    AI: {
+      async run(model, input) {
+        assert.equal(model, "@cf/baai/bge-m3");
+        assert.deepEqual(input.text, ["Returns?"]);
+        return { data: [vector] };
+      },
+    },
+    POLICIES: {
+      async query(v, options) {
+        assert.equal(v, vector);
+        assert.deepEqual(options, { topK: 5, returnMetadata: "all" });
+        return {
+          matches: [
+            { id: "RET-04", score: 0.5242725, metadata: meta },
+            { id: "RET-01", score: 0.3, metadata: meta },
+          ],
+        };
+      },
+    },
+  };
+  const result = await (await handle(req(), bound, () => true)).json();
+  assert.deepEqual(
+    result.hits.map((h) => [h.rank, h.id, h.score]),
+    [
+      [1, "RET-04", 0.5242725],
+      [2, "RET-01", 0.3],
+    ],
+  );
+  assert.equal(result.hits[0].source, meta.source);
+  assert.equal((await handle(req(), {}, () => "minute")).status, 429);
+  assert.equal((await handle(req(), {}, () => true)).status, 503);
+});

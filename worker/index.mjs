@@ -25,7 +25,11 @@ export default {
           "SHA-256",
           new TextEncoder().encode(Math.floor(Date.now() / 60000) + ":" + ip),
         );
-        return env.LIMITS.getByName("portfolio").reserve(
+        const bucket =
+          new URL(request.url).pathname === "/retrieve"
+            ? "uk-retrieval"
+            : "portfolio";
+        return env.LIMITS.getByName(bucket).reserve(
           Array.from(new Uint8Array(digest)).join("-"),
         );
       },
