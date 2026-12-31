@@ -1,3 +1,4 @@
+import { ground } from "./ground.mjs";
 import { retrieve } from "./retrieve.mjs";
 import { classify } from "./intent.mjs";
 import { route } from "./route.mjs";
@@ -44,7 +45,7 @@ export async function handle(req, env, reserve, send = fetch) {
   )
     return reply(400);
   try {
-    const { q, oid, intent, actions = {}, pending } = await req.json();
+    const { q, oid, intent, actions = {}, pending, answer } = await req.json();
     if (
       typeof q !== "string" ||
       !q.trim() ||
@@ -63,8 +64,8 @@ export async function handle(req, env, reserve, send = fetch) {
       return reply(400);
     let failure = 502;
     let reason;
-    async function takeSlot() {
-      const slot = await reserve();
+    async function takeSlot(usage) {
+      const slot = await reserve(usage);
       if (slot === true) return true;
       reason =
         slot === "minute"
@@ -73,8 +74,31 @@ export async function handle(req, env, reserve, send = fetch) {
       return false;
     }
     if (path === "/retrieve") {
-      if (!(await takeSlot())) return reply(429, { error: reason });
-      return retrieve(q.trim(), env, reply);
+      if (!(await takeSlot("search"))) return reply(429, { error: reason });
+      if (answer !== true) return retrieve(q.trim(), env, reply);
+      const result = await retrieve(q.trim(), env, (status, body) => ({
+        status,
+        body,
+      }));
+      if (result.status !== 200) return reply(result.status);
+      const data = result.body;
+      const unavailable = () =>
+        reply(200, {
+          ...data,
+          answerError:
+            reason ||
+            "No verified citations available. Review the sections below.",
+        });
+      try {
+        if (!env.GEMINI_API_KEY || !(await takeSlot("gemini")))
+          return unavailable();
+        const claims = await ground(q.trim(), data.hits, generate);
+        return claims === null
+          ? unavailable()
+          : reply(200, { ...data, claims });
+      } catch {
+        return unavailable();
+      }
     }
     async function generate(body) {
       const res = await send(url, {

@@ -408,3 +408,24 @@ test("title bonus only applies to a single recognised subject", () => {
     assert.equal(pair[0].modelRank, 1);
   }
 });
+import { ground } from "./ground.mjs";
+test("grounding requires a quote from the exact cited section", async () => {
+  const hits = [
+    { id: "RET-01", text: "Return within 14 days.", rank: 1, newRank: 2 },
+    { id: "RET-02", text: "Check the tags.", rank: 2, newRank: 1 },
+  ];
+  const claim = { claim: "Check tags", id: "RET-02", quote: "Check the tags." };
+  const run = (rows) =>
+    ground("q", hits, async (body) => {
+      assert.equal(
+        JSON.parse(body.contents[0].parts[0].text).sections[0].id,
+        "RET-02",
+      );
+      return JSON.stringify(rows);
+    });
+  assert.deepEqual(await run([claim]), [claim]);
+  assert.deepEqual(await run([]), []);
+  for (const id of ["RET-01", "FAKE"])
+    assert.equal(await run([{ ...claim, id }]), null);
+  assert.equal(await run([{ ...claim, quote: "Unlimited returns." }]), null);
+});
