@@ -341,3 +341,54 @@ test("retrieval preserves raw Vectorize scores, rank and source without Gemini",
   assert.equal((await handle(req(), {}, () => "minute")).status, 429);
   assert.equal((await handle(req(), {}, () => true)).status, 503);
 });
+
+import { rerank } from "./retrieve.mjs";
+test("cross-encoder maps scores to original positions and preserves raw order", async () => {
+  const hits = ["a", "b"].map((text, i) => ({
+    rank: i + 1,
+    text,
+    topic: "Topic",
+    document: "Policy",
+  }));
+  const ai = {
+    run: async (_, args) => {
+      assert.equal(args.contexts[1].text, "Policy\nTopic\nb");
+      return {
+        response: [
+          { id: 1, score: 0.9 },
+          { id: 0, score: 0.3 },
+        ],
+      };
+    },
+  };
+  assert.ok(await rerank("q", hits, ai));
+  assert.deepEqual(
+    hits.map((h) => [h.rank, h.newRank, h.relevance]),
+    [
+      [1, 2, 0.3],
+      [2, 1, 0.9],
+    ],
+  );
+});
+test("partial, duplicate or failed reranking retains original results", async () => {
+  for (const response of [
+    [],
+    [
+      { id: 1, score: 1 },
+      { id: 1, score: 0 },
+    ],
+    null,
+  ]) {
+    const hits = [{ text: "one" }, { text: "two" }];
+    assert.equal(
+      await rerank("q", hits, {
+        run: async () => {
+          if (!response) throw Error();
+          return { response };
+        },
+      }),
+      null,
+    );
+    assert.ok(hits.every((h) => !h.newRank));
+  }
+});
