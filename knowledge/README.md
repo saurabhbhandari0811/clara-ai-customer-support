@@ -13,3 +13,7 @@ Each numbered section uses its section code as the vector ID. For example, RET-0
 Run `python knowledge/build_uk.py` to regenerate the local snapshot. This step makes no remote writes. Compare the diff with the approved policy changes before indexing. The [batch loader](../worker/policy-index.mjs) runs in a Worker with AI and POLICIES bindings and a private progress store. Use fresh progress state for a new run. It upserts five sections per call, then checks stored IDs, body text and vector lengths. Vectorize writes take time to become searchable. Removed section IDs require explicit removal or a fresh index.
 
 For a different policy version or embedding model, use a new index and validate it before switching consumers. Never mix UK policy records with the US demo store.
+
+## Verification on the populated index
+
+All 39 IDs matched the original section text and had 1,024 coordinates. For “Can I send back a shirt embroidered with my daughter's name?” the top results were EXC-01 (0.5251), RET-04 (0.5243) and CAN-03 (0.5115). The key exclusion is in RET-04. Evaluate multiple results and follow relevant policy cross-references before generating an answer. A similarity score is not a confidence percentage. The temporary loading endpoint was removed after verification.
