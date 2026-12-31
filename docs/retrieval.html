@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Knowledge Retrieval Lab · Clara AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #13244a;
+      background: #f5f8ff;
+      font: 16px/1.5 system-ui;
+    }
+    main,
+    nav {
+      width: min(920px, 92%);
+      margin: auto;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #dae3f6;
+    }
+    nav,
+    .row,
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    nav {
+      height: 68px;
+      justify-content: space-between;
+    }
+    a {
+      color: #164ec1;
+      text-underline-offset: 4px;
+    }
+    nav strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    main {
+      padding: 42px 0;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.045em;
+      margin: 8px 0;
+    }
+    p {
+      margin: 10px 0 20px;
+      color: #465b7e;
+    }
+    small {
+      color: #526889;
+      font-size: 14px;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      color: #1853c6;
+    }
+    form,
+    details {
+      background: white;
+      border: 1px solid #d4dff4;
+      border-radius: 18px;
+      padding: 22px;
+    }
+    textarea {
+      font: inherit;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #b2c4e8;
+      border-radius: 12px;
+      resize: vertical;
+      margin: 10px 0;
+      color: inherit;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 20px;
+      padding: 7px 14px;
+      border: 1px solid #cad9f5;
+      color: #18448f;
+      background: white;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #edf4ff;
+    }
+    button[type="submit"] {
+      background: #205bed;
+      color: white;
+      font-weight: 650;
+      border-radius: 12px;
+      padding: 12px 22px;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    button:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #88afff;
+    }
+    .row {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .actions {
+      justify-content: space-between;
+      margin-top: 18px;
+    }
+    .actions small {
+      max-width: 530px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 28px 0 4px;
+    }
+    details {
+      margin: 12px 0;
+      padding: 18px;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:after {
+      content: "+";
+      color: #205bed;
+      font-size: 22px;
+    }
+    details[open] summary:after {
+      content: "−";
+    }
+    .rank {
+      font-weight: 700;
+      background: #edf3ff;
+      color: #154fc6;
+      padding: 6px 11px;
+      border-radius: 10px;
+    }
+    .topic {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .topic small {
+      display: block;
+    }
+    .score {
+      font: 600 16px monospace;
+      color: #154fc6;
+    }
+    .track {
+      display: block;
+      height: 5px;
+      background: #e6eeff;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+    .track span {
+      display: block;
+      background: #2763f3;
+      height: 100%;
+      border-radius: 6px;
+    }
+    pre {
+      font: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      border-top: 1px solid #e0e8f7;
+      padding-top: 15px;
+    }
+    #status {
+      font-weight: 650;
+      color: #19376c;
+      margin: 22px 0 8px;
+    }
+    @media (max-width: 590px) {
+      form,
+      details {
+        padding: 14px;
+      }
+      summary {
+        gap: 8px;
+      }
+      .score {
+        font-size: 14px;
+      }
+      .topic small {
+        font-size: 12px;
+      }
+      .rank {
+        padding: 4px 7px;
+      }
+      button[type="submit"] {
+        width: 100%;
+      }
+      main {
+        padding-top: 25px;
+      }
+    }
+  </style>
+  <header>
+    <nav><strong>Clara AI</strong><a href="./">← Back to chat</a></nav>
+  </header>
+  <main>
+    <div class="kicker">ALDER &amp; ROW STUDIO · UK DRAFT 1.0</div>
+    <h1>Knowledge Retrieval Lab</h1>
+    <p>
+      Search 39 sections across 8 company policies. Inspect the original wording
+      before asking an AI to draft an answer.
+    </p>
+    <form>
+      <label for="question"><strong>Customer question</strong></label>
+      <textarea id="question" rows="3" required maxlength="500" dir="auto">
+Can I send back a shirt embroidered with my daughter's name?</textarea>
+      <div class="row" id="examples"></div>
+      <div class="row actions">
+        <small
+          >Use fictional details only. Search sends your question to Cloudflare
+          Workers AI and queries Vectorize. No Gemini calls.</small
+        ><button type="submit">Search policies</button>
+      </div>
+    </form>
+    <div id="status" role="status">Ready to search</div>
+    <small
+      >BGE-M3 · 1,024 dimensions · Cosine similarity from −1 to 1. Higher scores
+      mean closer matches. Even unrelated questions can have a top
+      result.</small
+    >
+    <div id="results"></div>
+    <p>
+      <small
+        >Lab allowance · 5 searches per minute per IP and 50 per UTC day shared
+        across visitors. Independent of chat.</small
+      >
+    </p>
+  </main>
+  <script>
+    const form = document.querySelector("form"),
+      q = document.querySelector("textarea"),
+      submit = form.querySelector("[type=submit]"),
+      msg = document.querySelector("#status"),
+      results = document.querySelector("#results");
+    function element(tag, text, cls = "") {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      el.className = cls;
+      return el;
+    }
+    function clearResults() {
+      results.replaceChildren();
+      msg.textContent = "Ready to search";
+    }
+    q.oninput = clearResults;
+    for (const [name, text] of [
+      ["Personalised shirt", q.value],
+      ["Delivery", "How much is express delivery?"],
+      [
+        "Split refund",
+        "I paid with a gift card and a bank card. Where will my refund go?",
+      ],
+      ["Privacy", "How long do you keep my support chats?"],
+    ]) {
+      const b = element("button", name);
+      b.type = "button";
+      b.onclick = () => {
+        clearResults();
+        q.value = text;
+        q.focus();
+      };
+      document.querySelector("#examples").append(b);
+    }
+    function card(hit) {
+      const box = element("details", ""),
+        head = element("summary", ""),
+        title = element("span", "", "topic"),
+        score = element("span", hit.score.toFixed(5), "score");
+      box.open = hit.rank === 1;
+      title.append(
+        element("small", hit.id + " · " + hit.document),
+        element("strong", hit.topic),
+      );
+      const track = element("span", "", "track"),
+        fill = element("span", "");
+      fill.style.width = 50 + 50 * hit.score + "%";
+      track.append(fill);
+      score.append(track);
+      score.title = "Cosine similarity " + hit.score;
+      head.append(element("span", String(hit.rank), "rank"), title, score);
+      const link = element("a", "Open source policy ↗");
+      link.href =
+        "https://github.com/saurabhbhandari0811/clara-ai-customer-support/blob/main/" +
+        hit.source;
+      link.target = "_blank";
+      link.rel = "noopener";
+      box.append(head, element("pre", hit.text), link);
+      return box;
+    }
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!q.value.trim() || submit.disabled) return;
+      const input = q.value.trim();
+      clearResults();
+      msg.textContent = "Embedding your question and searching Vectorize…";
+      for (const field of form.elements) field.disabled = true;
+      try {
+        const r = await fetch(
+          "https://clara-ai-customer-support.saurabh-bhandari08.workers.dev/retrieve",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ q: input }),
+            signal: AbortSignal.timeout(20000),
+            credentials: "omit",
+            redirect: "error",
+          },
+        );
+        if (r.status === 429) {
+          msg.textContent = "Retrieval Lab · " + (await r.json()).error;
+          return;
+        }
+        if (!r.ok) throw Error();
+        const { hits } = await r.json();
+        results.replaceChildren(...hits.map(card));
+        msg.textContent = hits.length
+          ? "Top " +
+            hits.length +
+            " · Vectorize ranking · Select a section to inspect"
+          : "No matches returned.";
+      } catch {
+        msg.textContent = "Search unavailable. Please retry in a moment.";
+      } finally {
+        for (const field of form.elements) field.disabled = false;
+      }
+    };
+  </script>
+</html>
