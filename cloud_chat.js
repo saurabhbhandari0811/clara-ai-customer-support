@@ -11,11 +11,13 @@ connect.onclick = () => {
   enabled = !enabled;
   connect.textContent = enabled ? "Turn off Gemini" : "Try Gemini";
 };
-async function cloudReply(d, payload) {
+async function cloudReply(payload) {
+  async function fallback(error) {
+    return { ...(await databaseLookup(payload)), error };
+  }
   try {
     if (payload.q.length > 500) {
-      d.error = "For Gemini, use up to 500 characters.";
-      return;
+      return fallback("For Gemini, use up to 500 characters.");
     }
     const response = await fetch("WORKER_ENDPOINT", {
       method: "POST",
@@ -23,19 +25,17 @@ async function cloudReply(d, payload) {
       body: JSON.stringify(payload),
       credentials: "omit",
       redirect: "error",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(30000),
     });
     if (response.status === 429) {
-      d.error = "Gemini limit reached. Please try later.";
-      return;
+      return fallback("Gemini limit reached. Please try later.");
     }
     if (!response.ok) throw Error();
     const result = await response.json();
-    if (!result.generated || result.provider !== "Gemini" || !result.text)
-      throw Error();
-    Object.assign(d, { text: result.text, generated: true, provider });
+    if (!result.intents?.length || !result.text) throw Error();
+    return result;
   } catch {
-    d.error = "Gemini unavailable. Showing store rules.";
+    return fallback("Gemini unavailable. Showing store rules.");
   }
 }
 

@@ -37,10 +37,10 @@ async function generate(d, q) {
     session?.destroy();
   }
 }
-function lookup({ q, actions, oid, intent, exchange }, catalog = orders) {
+function lookup({ q, actions, oid, intent, exchange }, catalog = orders, routeIntent) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;
-  const selected = [6, 3, 1, 5, 4, 0, 2].find((i) =>
+  const selected = routeIntent ?? [6, 3, 1, 5, 4, 0, 2].find((i) =>
     new RegExp(policies[i][1], "i").test(q),
   );
   intent =

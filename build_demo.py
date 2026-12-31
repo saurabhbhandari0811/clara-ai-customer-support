@@ -76,12 +76,11 @@ if config.exists():
         .replace("INTENT_ENDPOINT", url + "/intent"),
     )
     replace_section(
-        "if (enabled &&",
+        "const d = lookup(payload);",
         "a.textContent = d.text;",
-        r"""if (enabled && !d.offline) {
-            a.textContent=d.text+"\n\nWaiting for Gemini…";
-            await cloudReply(d,payload);
-          }
+        r"""if (enabled) a.textContent="Understanding your request…";
+          const d = enabled ? await cloudReply(payload) : await databaseLookup(payload);
+          state.pending = d.pending;
           """,
     )
     replace_section(
@@ -91,7 +90,7 @@ if config.exists():
     )
     html = html.replace('<button onclick="info.close()">', (root / "intent.html").read_text() + '<button onclick="info.close()">')
     html = html.replace("Enable local AI", "Try Gemini").replace(
-        "const d = lookup(payload);", "const d = await databaseLookup(payload);"
+        'if (!/^#?\\d+$/.test(q)) state.exchange', 'if (d.intents) state.exchange = !!d.exchange; else if (!/^#?\\d+$/.test(q)) state.exchange'
     )
     html = html.replace(
         "Free demo · Sample orders only · No API key required",

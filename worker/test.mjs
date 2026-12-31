@@ -5,7 +5,7 @@ const request = (
   q = "track #10482",
   origin = "https://saurabhbhandari0811.github.io",
 ) => {
-  const body = JSON.stringify({ q });
+  const body = JSON.stringify(typeof q === "string" ? { q } : q);
   return new Request("https://example.org/chat", {
     method: "POST",
     body,
@@ -34,6 +34,8 @@ test("store facts reach Gemini and secret stays out of the response", async () =
     env,
     () => true,
     (url, opt) => {
+      if (JSON.parse(opt.body).generationConfig.responseSchema)
+        return candidate('["order_status"]');
       assert.match(opt.body, /In transit/);
       assert.equal(opt.headers["x-goog-api-key"], env.GEMINI_API_KEY);
       checked = true;
@@ -48,11 +50,16 @@ test("store facts reach Gemini and secret stays out of the response", async () =
     },
   );
   assert.ok(checked);
-  assert.deepEqual(await res.json(), {
-    text: "In transit",
-    generated: true,
-    provider: "Gemini",
-  });
+  const { text, generated, provider, intents } = await res.json();
+  assert.deepEqual(intents, ["order_status"]);
+  assert.deepEqual(
+    { text, generated, provider },
+    {
+      text: "In transit",
+      generated: true,
+      provider: "Gemini",
+    },
+  );
 });
 import { DatabaseSync } from "node:sqlite";
 import { reserveSlot } from "./limits.mjs";
@@ -88,6 +95,8 @@ test("D1 facts are used for Gemini and customer fields stay private", async () =
     bound,
     () => true,
     (_, opt) => {
+      if (JSON.parse(opt.body).generationConfig.responseSchema)
+        return candidate('["order_status"]');
       assert.match(opt.body, /Alpine Backpack/);
       return Response.json({
         candidates: [
@@ -163,4 +172,81 @@ test("intent lab classifies without order reads or chat generation", async () =>
   );
   assert.equal((await run("hello", ["execute_sql"])).status, 502);
   assert.equal((await run("hello", ["greeting"], false)).status, 429);
+});
+function candidate(text) {
+  return Response.json({
+    candidates: [{ finishReason: "STOP", content: { parts: [{ text }] } }],
+  });
+}
+async function simulate(q, labels, budget = 2) {
+  const calls = [];
+  let facts;
+  const res = await handle(
+    request(q),
+    {
+      ...env,
+      readOrder: async (id) => {
+        calls.push(id);
+        return ["Canvas Tote", "Delivered", "Delivered yesterday."];
+      },
+    },
+    () => budget-- > 0,
+    (_, opts) => {
+      const body = JSON.parse(opts.body);
+      if (body.generationConfig.responseSchema) {
+        calls.push("classify");
+        return candidate(JSON.stringify(labels));
+      }
+      facts = JSON.parse(body.contents[0].parts[0].text);
+      calls.push("draft");
+      return candidate("Example reply");
+    },
+  );
+  return { calls, facts, status: res.status, data: await res.json() };
+}
+test("classification precedes D1 and supplies both sets of facts", async () => {
+  const { calls, facts, data } = await simulate("Hello #10456 et les frais ?", [
+    "order_status",
+    "company_policy",
+  ]);
+  assert.deepEqual(calls, ["classify", "10456", "draft"]);
+  assert.match(facts.facts, /Canvas Tote/);
+  assert.match(facts.facts, /Express/);
+  assert.equal(data.action, undefined);
+});
+test("no stale order lookup for policy, human or unrelated messages", async () => {
+  for (const label of ["company_policy", "human_support", "unrelated"]) {
+    const { calls, data } = await simulate(
+      { q: "order #10456 cancel", oid: "10456" },
+      [label],
+    );
+    assert.deepEqual(calls, ["classify", "draft"]);
+    assert.notEqual(data.action, "Cancel order");
+  }
+});
+test("exchange continues with a number and requires confirmation", async () => {
+  const { data } = await simulate("Too small, need a larger one", [
+    "exchange_item",
+  ]);
+  assert.ok(data.choices);
+  const next = await simulate({ q: "#10456", pending: data.pending }, [
+    "exchange_item",
+  ]);
+  assert.match(next.facts.question, /exchange_item/);
+  assert.equal(next.data.action, "Request exchange");
+});
+test("quota permits classification only, invalid intents fail closed", async () => {
+  const { data, calls } = await simulate("#10456", ["order_status"], 1);
+  assert.equal(data.generated, false);
+  assert.match(data.text, /Canvas Tote/);
+  assert.deepEqual(calls, ["classify", "10456"]);
+  assert.equal((await simulate("hello", ["invented"])).status, 502);
+});
+test("cancellation does not assume an earlier order", async () => {
+  const { calls, data } = await simulate({ q: "Please cancel", oid: "10456" }, [
+    "cancel_order",
+  ]);
+  assert.deepEqual(calls, ["classify", "draft"]);
+  assert.ok(data.choices);
+  assert.equal(data.action, undefined);
 });

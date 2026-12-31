@@ -20,7 +20,7 @@ Choose **Try Gemini** to opt in. Questions and sample order details then go thro
 
 [View the full-size diagram](Clara-AI-Architecture.png)
 
-When you ask about order **#10482**, the browser asks the Cloudflare Worker to look up its status in D1. With **Try Gemini** enabled, the Cloudflare Worker checks the usage limits, looks up the order and sends the facts to Gemini. Gemini drafts a reply in your language. The Worker keeps the API key out of the browser.
+When you ask about order **#10482**, the browser asks the Cloudflare Worker to look up its status in D1. With **Try Gemini** enabled, the Worker calls the same classifier as Intent Lab. It uses the detected intents to select store policies, product information or an order lookup in D1. The source line shows the detected intents and whether D1 supplied a record. Each full response uses two Gemini calls from the shared allowance of 10 per UTC day. If only classification succeeds, Clara displays the selected store facts. If classification fails, the original rule-based chat remains available. Gemini drafts a reply in your language. The Worker keeps the API key out of the browser.
 
 The bottom row shows how updates reach you. GitHub stores code changes made with Codex, GitHub Actions runs tests, and GitHub Pages and Cloudflare Workers Builds publish the interface and backend.
 
