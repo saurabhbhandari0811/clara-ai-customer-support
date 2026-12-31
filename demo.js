@@ -37,12 +37,56 @@ async function generate(d, q) {
     session?.destroy();
   }
 }
-function lookup({ q, actions, oid, intent, exchange }, catalog = orders, routeIntent) {
+function lookup(
+  { q, actions, oid, intent, exchange },
+  catalog = orders,
+  routeIntent,
+) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;
-  const selected = routeIntent ?? [6, 3, 1, 5, 4, 0, 2].find((i) =>
-    new RegExp(policies[i][1], "i").test(q),
-  );
+  if (routeIntent === undefined) {
+    // Collect independent topics before falling back to single-keyword precedence.
+    const tracking =
+      /\b(track(?:ing)?|where|status|parcel|package|arriv\w*|unreceived)\b|(?:not|n't|never|still).{0,25}(?:received|seen|arrived)|nowhere to be seen/i.test(
+        q,
+      );
+    const generalReturn =
+      /(?:return|refund|exchange)s?\s+(?:policy|policies|window|rules)|how long.{0,25}(?:refund|return)|policy.{0,25}(?:return|refund)/i.test(
+        q,
+      );
+    const shipping =
+      /express|shipping (?:cost|fee|rate|policy)|(?:cost|charge|how much).{0,25}ship|free shipping|international|standard shipping/i.test(
+        q,
+      );
+    const topics = [];
+    if (tracking || (id && (generalReturn || shipping))) topics.push(2);
+    if (generalReturn) topics.push(1);
+    if (shipping) topics.push(0);
+    if (/\b(wash|fabric|clean|material)\b/i.test(q)) topics.push(4);
+    if (/\b(size|sizing|measurements)\b/i.test(q)) topics.push(5);
+    if (/\b(cancel|change my order|address)\b/i.test(q)) topics.push(3);
+    if (/\b(human|agent|specialist|contact support)\b/i.test(q)) topics.push(6);
+    if (topics.length > 1) {
+      const parts = topics.map((i) =>
+        lookup(
+          { q: i === 1 ? "policy" : q, oid, actions, exchange },
+          catalog,
+          i,
+        ),
+      );
+      const primary = parts.find((p) => p.intent === 3) || parts[0];
+      const result = {
+        ...primary,
+        source: parts.map((p) => p.source).join(" + "),
+        text: parts.map((p) => p.text).join("\n\n"),
+      };
+      if (topics.includes(6)) result.action = "Contact support";
+      return result;
+    }
+  }
+  const selected =
+    routeIntent ??
+    [6, 3, 1, 5, 4, 0, 2].find((i) => new RegExp(policies[i][1], "i").test(q));
   intent =
     selected ??
     (/^#?\d+$/.test(q) ? intent : undefined) ??

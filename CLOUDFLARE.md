@@ -11,6 +11,6 @@ The storefront stays on GitHub Pages. The optional Worker runs only the Gemini i
 
 ## Limits and privacy
 
-Five attempts per IP per minute and ten globally per UTC day, including failed upstream calls. The IP is hashed with the current minute. Only short-lived bucket identifiers and counts are stored in the limiter. Browser origin checks do not authenticate clients. Shared quotas can be exhausted. Do not use real customer information. Google may use free-tier content to improve its products. Review [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) before use.
+Five attempts per IP per minute and 50 globally per UTC day, including failed upstream calls. The IP is hashed with the current minute. Only short-lived bucket identifiers and counts are stored in the limiter. Browser origin checks do not authenticate clients. Shared quotas can be exhausted. Do not use real customer information. Google may use free-tier content to improve its products. Review [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) before use.
 
 For a fork change the permitted origin in worker/chat.mjs. Test with Node 24 using node --test worker/test.mjs. Regenerate the shared lookup after policy changes with python build_demo.py.

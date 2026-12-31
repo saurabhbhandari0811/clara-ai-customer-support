@@ -72,9 +72,14 @@ test("per-minute and UTC daily limits reset independently", () => {
     },
   };
   for (let i = 0; i < 5; i++) assert.ok(reserveSlot(sql, "a", 0));
-  assert.equal(reserveSlot(sql, "a", 0), false);
+  assert.equal(reserveSlot(sql, "a", 0), "minute");
   for (let i = 0; i < 5; i++) assert.ok(reserveSlot(sql, "a", 60000));
-  assert.equal(reserveSlot(sql, "b", 60000), false);
+  assert.equal(reserveSlot(sql, null, 60000).remaining, 40);
+  for (let i = 0; i < 40; i++)
+    assert.equal(reserveSlot(sql, "v" + i, 60000), true);
+  assert.equal(reserveSlot(sql, "b", 60000), "daily");
+  assert.equal(reserveSlot(sql, null, 60000).remaining, 0);
+  assert.equal(reserveSlot(sql, null, 86400000).remaining, 50);
   assert.ok(reserveSlot(sql, "b", 86400000));
   db.close();
 });
@@ -249,4 +254,45 @@ test("cancellation does not assume an earlier order", async () => {
   assert.deepEqual(calls, ["classify", "draft"]);
   assert.ok(data.choices);
   assert.equal(data.action, undefined);
+});
+
+import { lookup } from "./store.mjs";
+test("fallback answers order and policy together without a return action", () => {
+  for (const q of [
+    "Where is #10482 and what is your return policy?",
+    "Hi, I haven't received my order #10482. Can you also tell me your refund policy?",
+  ]) {
+    const d = lookup({ q, actions: {} });
+    assert.match(d.text, /In transit/);
+    assert.match(d.text, /30 days/);
+    assert.equal(d.action, undefined);
+  }
+  const d = lookup({
+    q: "Where is my parcel and how much is express shipping?",
+    actions: {},
+  });
+  assert.ok(d.choices);
+  assert.match(d.text, /\$15/);
+});
+test("quota endpoint is read-only and error reasons distinguish Google and Clara", async () => {
+  const r = await handle(
+    new Request("https://example.org/quota"),
+    { quota: () => ({ remaining: 41, limit: 50 }) },
+    () => assert.fail(),
+  );
+  assert.equal((await r.json()).remaining, 41);
+  for (const [decision, pattern] of [
+    ["minute", /minute/],
+    ["daily", /daily/],
+    [true, /Google/],
+  ]) {
+    const response = await handle(
+      request(),
+      env,
+      () => decision,
+      () => new Response(null, { status: 429 }),
+    );
+    assert.equal(response.status, 429);
+    assert.match((await response.json()).error, pattern);
+  }
 });

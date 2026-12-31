@@ -18,6 +18,8 @@ export async function handle(req, env, reserve, send = fetch) {
       service: "Clara AI",
       configured: !!env.GEMINI_API_KEY,
     });
+  if (req.method === "GET" && path === "/quota")
+    return reply(200, await env.quota());
   const match = path.match(/^\/orders\/(10[0-9]{3})$/);
   if (match && req.method === "GET") {
     try {
@@ -58,6 +60,16 @@ export async function handle(req, env, reserve, send = fetch) {
     )
       return reply(400);
     let failure = 502;
+    let reason;
+    async function takeSlot() {
+      const slot = await reserve();
+      if (slot === true) return true;
+      reason =
+        slot === "minute"
+          ? "Clara’s five-call minute limit reached. Try again in a minute."
+          : "Clara’s daily limit reached. Resets at 00:00 UTC.";
+      return false;
+    }
     async function generate(body) {
       const res = await send(url, {
         method: "POST",
@@ -69,7 +81,11 @@ export async function handle(req, env, reserve, send = fetch) {
         body: JSON.stringify(body),
       });
       if (!res.ok) {
-        if (res.status === 429) failure = 429;
+        if (res.status === 429) {
+          failure = 429;
+          reason =
+            "Google Gemini rate or quota limit reached. Please try later.";
+        }
         return null;
       }
       const result = (await res.json()).candidates?.[0];
@@ -81,11 +97,13 @@ export async function handle(req, env, reserve, send = fetch) {
       return result?.finishReason === "STOP" ? text : null;
     }
     if (path === "/intent") {
-      if (!(await reserve())) return reply(429);
+      if (!(await takeSlot())) return reply(429, { error: reason });
       const prediction = await classify(q, generate);
-      return prediction ? reply(200, prediction) : reply(failure);
+      return prediction
+        ? reply(200, prediction)
+        : reply(failure, { error: reason });
     }
-    if (!(await reserve())) return reply(429);
+    if (!(await takeSlot())) return reply(429, { error: reason });
     const numberOnly = /^#?10[0-9]{3}$/.test(q.trim());
     const previous = [
       "order_status",
@@ -101,18 +119,15 @@ export async function handle(req, env, reserve, send = fetch) {
       ? "Order number supplied for " + previous + ": " + q
       : q;
     const prediction = await classify(question, generate);
-    if (!prediction) return reply(failure);
+    if (!prediction) return reply(failure, { error: reason });
     const d = await route(prediction, { q, oid, actions }, env.readOrder);
     const fallback = () =>
       reply(200, {
         ...d,
         generated: false,
-        error:
-          failure === 429
-            ? "Gemini limit reached."
-            : "Gemini reply unavailable.",
+        error: failure === 429 ? reason : "Gemini reply unavailable.",
       });
-    if (!(await reserve())) {
+    if (!(await takeSlot())) {
       failure = 429;
       return fallback();
     }

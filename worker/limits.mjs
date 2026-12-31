@@ -1,3 +1,4 @@
+const dailyLimit = 50;
 export function reserveSlot(db, visitor, now = Date.now()) {
   const minute = Math.floor(now / 60000);
   const day = Math.floor(minute / 1440);
@@ -8,7 +9,11 @@ export function reserveSlot(db, visitor, now = Date.now()) {
     db
       .exec("SELECT n FROM counts WHERE id=? AND period=?", id, period)
       .toArray()[0]?.n || 0;
-  if (count("total", day) >= 10 || count(visitor, minute) >= 5) return false;
+  const remaining = Math.max(0, dailyLimit - count("total", day));
+  if (visitor === null)
+    return { remaining, limit: dailyLimit, resetAt: (day + 1) * 86400000 };
+  if (!remaining) return "daily";
+  if (count(visitor, minute) >= 5) return "minute";
   db.exec("DELETE FROM counts WHERE id!='total' AND period<>?", minute);
   for (const [id, period] of [
     ["total", day],

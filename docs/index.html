@@ -414,6 +414,11 @@
       </p>
       <div style="border-top: 1px solid #dae3f5; padding: 16px 0">
   <strong>Intent lab · Step 1</strong>
+  <p>
+    <strong id="quotaDisplay" aria-live="polite"></strong><br />Chat typically
+    uses 2 calls. This lab uses 1. Google limits apply separately.
+  </p>
+  <button type="button" id="quotaRefresh">Refresh usage</button>
   <p>Try “Where is #10482 and what’s your return policy?”</p>
   <textarea
     aria-label="Sample customer message"
@@ -517,7 +522,7 @@ async function cloudReply(payload) {
       signal: AbortSignal.timeout(30000),
     });
     if (response.status === 429) {
-      return fallback("Gemini limit reached. Please try later.");
+      return fallback((await response.json()).error || "AI limit reached.");
     }
     if (!response.ok) throw Error();
     const result = await response.json();
@@ -525,6 +530,8 @@ async function cloudReply(payload) {
     return result;
   } catch {
     return fallback("Gemini unavailable. Showing store rules.");
+  } finally {
+    if (document.getElementById("info").open) refreshQuota();
   }
 }
 
@@ -584,7 +591,7 @@ document.getElementById("classifyMessage").onclick = async function () {
       signal: AbortSignal.timeout(16000),
     });
     if (response.status === 429) {
-      out.textContent = "Shared Gemini limit reached. Try again later.";
+      out.textContent = (await response.json()).error || "AI limit reached.";
       return;
     }
     if (!response.ok) throw Error();
@@ -601,15 +608,92 @@ document.getElementById("classifyMessage").onclick = async function () {
   } catch {
     out.textContent = "Classification unavailable. Please retry.";
   } finally {
+    refreshQuota();
     this.disabled = input.disabled = false;
   }
 };
-function lookup({ q, actions, oid, intent, exchange }, catalog = orders, routeIntent) {
+
+let quotaRequest = 0;
+async function refreshQuota() {
+  const n = ++quotaRequest;
+  const box = document.getElementById("quotaDisplay");
+  box.textContent = "Checking Clara’s allowance…";
+  try {
+    const res = await fetch("https://clara-ai-customer-support.saurabh-bhandari08.workers.dev/quota", {
+      cache: "no-store",
+      credentials: "omit",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw Error();
+    const { remaining, limit } = await res.json();
+    if (n === quotaRequest)
+      box.textContent =
+        remaining +
+        " of " +
+        limit +
+        " Clara calls left today · Shared · Resets at 00:00 UTC";
+  } catch {
+    if (n === quotaRequest)
+      box.textContent = "Clara’s allowance is temporarily unavailable.";
+  }
+}
+document.getElementById("quotaRefresh").onclick = refreshQuota;
+new MutationObserver(() => {
+  if (document.getElementById("info").open) refreshQuota();
+}).observe(document.getElementById("info"), {
+  attributes: true,
+  attributeFilter: ["open"],
+});
+function lookup(
+  { q, actions, oid, intent, exchange },
+  catalog = orders,
+  routeIntent,
+) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;
-  const selected = routeIntent ?? [6, 3, 1, 5, 4, 0, 2].find((i) =>
-    new RegExp(policies[i][1], "i").test(q),
-  );
+  if (routeIntent === undefined) {
+    // Collect independent topics before falling back to single-keyword precedence.
+    const tracking =
+      /\b(track(?:ing)?|where|status|parcel|package|arriv\w*|unreceived)\b|(?:not|n't|never|still).{0,25}(?:received|seen|arrived)|nowhere to be seen/i.test(
+        q,
+      );
+    const generalReturn =
+      /(?:return|refund|exchange)s?\s+(?:policy|policies|window|rules)|how long.{0,25}(?:refund|return)|policy.{0,25}(?:return|refund)/i.test(
+        q,
+      );
+    const shipping =
+      /express|shipping (?:cost|fee|rate|policy)|(?:cost|charge|how much).{0,25}ship|free shipping|international|standard shipping/i.test(
+        q,
+      );
+    const topics = [];
+    if (tracking || (id && (generalReturn || shipping))) topics.push(2);
+    if (generalReturn) topics.push(1);
+    if (shipping) topics.push(0);
+    if (/\b(wash|fabric|clean|material)\b/i.test(q)) topics.push(4);
+    if (/\b(size|sizing|measurements)\b/i.test(q)) topics.push(5);
+    if (/\b(cancel|change my order|address)\b/i.test(q)) topics.push(3);
+    if (/\b(human|agent|specialist|contact support)\b/i.test(q)) topics.push(6);
+    if (topics.length > 1) {
+      const parts = topics.map((i) =>
+        lookup(
+          { q: i === 1 ? "policy" : q, oid, actions, exchange },
+          catalog,
+          i,
+        ),
+      );
+      const primary = parts.find((p) => p.intent === 3) || parts[0];
+      const result = {
+        ...primary,
+        source: parts.map((p) => p.source).join(" + "),
+        text: parts.map((p) => p.text).join("\n\n"),
+      };
+      if (topics.includes(6)) result.action = "Contact support";
+      return result;
+    }
+  }
+  const selected =
+    routeIntent ??
+    [6, 3, 1, 5, 4, 0, 2].find((i) => new RegExp(policies[i][1], "i").test(q));
   intent =
     selected ??
     (/^#?\d+$/.test(q) ? intent : undefined) ??

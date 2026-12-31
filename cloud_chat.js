@@ -28,7 +28,7 @@ async function cloudReply(payload) {
       signal: AbortSignal.timeout(30000),
     });
     if (response.status === 429) {
-      return fallback("Gemini limit reached. Please try later.");
+      return fallback((await response.json()).error || "AI limit reached.");
     }
     if (!response.ok) throw Error();
     const result = await response.json();
@@ -36,6 +36,8 @@ async function cloudReply(payload) {
     return result;
   } catch {
     return fallback("Gemini unavailable. Showing store rules.");
+  } finally {
+    if (document.getElementById("info").open) refreshQuota();
   }
 }
 
@@ -95,7 +97,7 @@ document.getElementById("classifyMessage").onclick = async function () {
       signal: AbortSignal.timeout(16000),
     });
     if (response.status === 429) {
-      out.textContent = "Shared Gemini limit reached. Try again later.";
+      out.textContent = (await response.json()).error || "AI limit reached.";
       return;
     }
     if (!response.ok) throw Error();
@@ -112,6 +114,39 @@ document.getElementById("classifyMessage").onclick = async function () {
   } catch {
     out.textContent = "Classification unavailable. Please retry.";
   } finally {
+    refreshQuota();
     this.disabled = input.disabled = false;
   }
 };
+
+let quotaRequest = 0;
+async function refreshQuota() {
+  const n = ++quotaRequest;
+  const box = document.getElementById("quotaDisplay");
+  box.textContent = "Checking Clara’s allowance…";
+  try {
+    const res = await fetch("QUOTA_ENDPOINT", {
+      cache: "no-store",
+      credentials: "omit",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw Error();
+    const { remaining, limit } = await res.json();
+    if (n === quotaRequest)
+      box.textContent =
+        remaining +
+        " of " +
+        limit +
+        " Clara calls left today · Shared · Resets at 00:00 UTC";
+  } catch {
+    if (n === quotaRequest)
+      box.textContent = "Clara’s allowance is temporarily unavailable.";
+  }
+}
+document.getElementById("quotaRefresh").onclick = refreshQuota;
+new MutationObserver(() => {
+  if (document.getElementById("info").open) refreshQuota();
+}).observe(document.getElementById("info"), {
+  attributes: true,
+  attributeFilter: ["open"],
+});

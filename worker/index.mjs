@@ -14,7 +14,11 @@ export default {
   fetch(request, env) {
     return handle(
       request,
-      { ...env, readOrder: (id) => findOrder(env.CLARA_DB, id, schema) },
+      {
+        ...env,
+        quota: () => env.LIMITS.getByName("portfolio").reserve(null),
+        readOrder: (id) => findOrder(env.CLARA_DB, id, schema),
+      },
       async () => {
         const ip = request.headers.get("cf-connecting-ip") || "unknown";
         const digest = await crypto.subtle.digest(

@@ -73,6 +73,7 @@ if config.exists():
         .read_text()
         .replace("WORKER_ENDPOINT", url + "/chat")
         .replace("ORDER_ENDPOINT", url + "/orders")
+        .replace("QUOTA_ENDPOINT", url + "/quota")
         .replace("INTENT_ENDPOINT", url + "/intent"),
     )
     replace_section(
