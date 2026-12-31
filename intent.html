@@ -1,0 +1,28 @@
+<section style="border-top: 1px solid #dae3f5; padding: 16px 0">
+  <strong>Intent lab · Step 1</strong>
+  <p>Try “Where is #10482 and what’s your return policy?”</p>
+  <textarea
+    aria-label="Sample customer message"
+    id="sampleMessage"
+    rows="3"
+    maxlength="500"
+    style="
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #afbfdf;
+      border-radius: 10px;
+    "
+    placeholder="Enter a fictional message in any language"
+  ></textarea>
+  <p>
+    Classifying sends this message to Google Gemini via Cloudflare. Google may
+    use free-tier inputs to improve products. No lookups or actions.
+  </p>
+  <button id="classifyMessage" type="button">Classify with Gemini</button>
+  <output
+    id="prediction"
+    style="display: block; white-space: pre-line; margin-top: 12px"
+  ></output>
+</section>

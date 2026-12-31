@@ -72,7 +72,8 @@ if config.exists():
         (root / "cloud_chat.js")
         .read_text()
         .replace("WORKER_ENDPOINT", url + "/chat")
-        .replace("ORDER_ENDPOINT", url + "/orders"),
+        .replace("ORDER_ENDPOINT", url + "/orders")
+        .replace("INTENT_ENDPOINT", url + "/intent"),
     )
     replace_section(
         "if (enabled &&",
@@ -88,6 +89,7 @@ if config.exists():
         "Use fictional details only.",
         "Try Gemini sends questions and sample order context to Google through Cloudflare after consent. ",
     )
+    html = html.replace('<button onclick="info.close()">', (root / "intent.html").read_text() + '<button onclick="info.close()">')
     html = html.replace("Enable local AI", "Try Gemini").replace(
         "const d = lookup(payload);", "const d = await databaseLookup(payload);"
     )

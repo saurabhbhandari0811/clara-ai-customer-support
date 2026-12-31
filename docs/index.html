@@ -412,7 +412,35 @@
         (processing). Try asking about tee sizes or washing instructions.<br /><br />Actions
         are simulated in this tab. Try Gemini sends questions and sample order context to Google through Cloudflare after consent. Use fictional details only.
       </p>
-      <button onclick="info.close()">Got it</button>
+      <section style="border-top: 1px solid #dae3f5; padding: 16px 0">
+  <strong>Intent lab · Step 1</strong>
+  <p>Try “Where is #10482 and what’s your return policy?”</p>
+  <textarea
+    aria-label="Sample customer message"
+    id="sampleMessage"
+    rows="3"
+    maxlength="500"
+    style="
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #afbfdf;
+      border-radius: 10px;
+    "
+    placeholder="Enter a fictional message in any language"
+  ></textarea>
+  <p>
+    Classifying sends this message to Google Gemini via Cloudflare. Google may
+    use free-tier inputs to improve products. No lookups or actions.
+  </p>
+  <button id="classifyMessage" type="button">Classify with Gemini</button>
+  <output
+    id="prediction"
+    style="display: block; white-space: pre-line; margin-top: 12px"
+  ></output>
+</section>
+<button onclick="info.close()">Got it</button>
     </dialog>
     <script>
       const [policies,orders] = [[["Shipping guide", "ship|delivery|deliver|arrive|express|international", "Standard US shipping takes 3–5 business days and is free over $75, otherwise $6. Express takes 1–2 business days and costs $15. We currently ship within the US."], ["Returns & exchanges", "return|exchange|refund|send back|swap", "Unused items with tags can be returned or exchanged within 30 days of delivery. Return labels are free. Refunds take 5–7 business days after inspection."], ["Order tracking", "track|where|status|package|order|parcel", "Tracking updates may take up to 24 hours to appear after dispatch."], ["Order changes", "cancel|address|change my order", "Only processing orders can be canceled. Address changes require a support specialist."], ["Product care", "wash|clean|care|material|fabric", "Our 100% cotton Everyday Tee can be machine washed cold and air dried. Spot clean the Canvas Tote with mild soap."], ["Size guide", "siz|fit|measure", "Everyday Tee runs true to size. Chest measurements in inches are S 35–37, M 38–40, L 41–43 and XL 44–46."], ["Customer care", "agent|human|person|support|damaged|broken|missing|wrong item", "A support specialist can review this. For damaged items, keep the packaging and a photo of the damage."]], {"10482": ["Everyday Tee", "In transit", "Expected in two business days."], "10456": ["Canvas Tote", "Delivered", "Delivered 6 days ago."], "10501": ["Everyday Tee", "Processing", "Dispatch expected tomorrow."]}];
@@ -535,6 +563,47 @@ async function databaseLookup(payload) {
     return d;
   }
 }
+
+document.getElementById("classifyMessage").onclick = async function () {
+  const out = document.getElementById("prediction");
+  const input = document.getElementById("sampleMessage");
+  const q = input.value.trim();
+  if (!q) {
+    out.textContent = "Enter a sample message first.";
+    return;
+  }
+  this.disabled = input.disabled = true;
+  out.textContent = "Classifying…";
+  try {
+    const response = await fetch("https://clara-ai-customer-support.saurabh-bhandari08.workers.dev/intent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q }),
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(16000),
+    });
+    if (response.status === 429) {
+      out.textContent = "Shared Gemini limit reached. Try again later.";
+      return;
+    }
+    if (!response.ok) throw Error();
+    const { intents, orders, missing } = await response.json();
+    out.textContent = [
+      "Gemini · " + intents.map((i) => i.replaceAll("_", " ")).join(" + "),
+      orders.length
+        ? "Order references (unverified) · " + orders.join(", ")
+        : "",
+      missing.length ? "Ask for " + missing.join(", ") : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  } catch {
+    out.textContent = "Classification unavailable. Please retry.";
+  } finally {
+    this.disabled = input.disabled = false;
+  }
+};
 function lookup({ q, actions, oid, intent, exchange }, catalog = orders) {
   const id = q.match(/\b\d{4,}\b/)?.[0];
   oid = id || oid;

@@ -74,3 +74,44 @@ async function databaseLookup(payload) {
     return d;
   }
 }
+
+document.getElementById("classifyMessage").onclick = async function () {
+  const out = document.getElementById("prediction");
+  const input = document.getElementById("sampleMessage");
+  const q = input.value.trim();
+  if (!q) {
+    out.textContent = "Enter a sample message first.";
+    return;
+  }
+  this.disabled = input.disabled = true;
+  out.textContent = "Classifying…";
+  try {
+    const response = await fetch("INTENT_ENDPOINT", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q }),
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(16000),
+    });
+    if (response.status === 429) {
+      out.textContent = "Shared Gemini limit reached. Try again later.";
+      return;
+    }
+    if (!response.ok) throw Error();
+    const { intents, orders, missing } = await response.json();
+    out.textContent = [
+      "Gemini · " + intents.map((i) => i.replaceAll("_", " ")).join(" + "),
+      orders.length
+        ? "Order references (unverified) · " + orders.join(", ")
+        : "",
+      missing.length ? "Ask for " + missing.join(", ") : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  } catch {
+    out.textContent = "Classification unavailable. Please retry.";
+  } finally {
+    this.disabled = input.disabled = false;
+  }
+};

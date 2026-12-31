@@ -108,3 +108,59 @@ test("D1 facts are used for Gemini and customer fields stay private", async () =
   ]);
   assert.equal((await get("99999")).status, 404);
 });
+
+test("intent lab classifies without order reads or chat generation", async () => {
+  const run = async (q, labels, allowed = true) => {
+    const req = request(q);
+    let calls = 0;
+    const res = await handle(
+      new Request("https://example.org/intent", req),
+      {
+        ...env,
+        readOrder: () => {
+          throw Error("unexpected read");
+        },
+      },
+      () => allowed,
+      async (_, opts) => {
+        calls++;
+        const body = JSON.parse(opts.body);
+        assert.equal(body.contents[0].parts[0].text, q);
+        assert.equal(
+          body.generationConfig.responseMimeType,
+          "application/json",
+        );
+        return Response.json({
+          candidates: [
+            {
+              finishReason: "STOP",
+              content: { parts: [{ text: JSON.stringify(labels) }] },
+            },
+          ],
+        });
+      },
+    );
+    assert.equal(calls, allowed ? 1 : 0);
+    return res;
+  };
+  assert.deepEqual(
+    await (
+      await run("मेरा ऑर्डर #10482 कहाँ है? Return policy?", [
+        "order_status",
+        "company_policy",
+      ])
+    ).json(),
+    {
+      provider: "Gemini",
+      orders: ["10482"],
+      intents: ["order_status", "company_policy"],
+      missing: [],
+    },
+  );
+  assert.deepEqual(
+    (await (await run("cancel my order", ["cancel_order"])).json()).missing,
+    ["order number"],
+  );
+  assert.equal((await run("hello", ["execute_sql"])).status, 502);
+  assert.equal((await run("hello", ["greeting"], false)).status, 429);
+});
