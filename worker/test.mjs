@@ -471,3 +471,19 @@ test("lab only sends retrieved facts to Gemini on opt-in and preserves hits on q
     assert.equal(Boolean(data.answerError), answer);
   }
 });
+test("intact seal evidence alone cannot authorise an English return", async () => {
+  const text = "Opening the outer parcel is fine.";
+  const result = await ground(
+    "The seal is intact",
+    [{ id: "RET-04", text }],
+    async () =>
+      JSON.stringify([
+        {
+          claim: "Earrings are eligible for return.",
+          id: "RET-04",
+          quote: text,
+        },
+      ]),
+  );
+  assert.deepEqual(result, []);
+});
