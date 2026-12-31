@@ -1,9 +1,10 @@
 {
   "name": "clara-ai-customer-support",
   "main": "worker/index.mjs",
-  "build": {"command":"npx wrangler vectorize create clara-uk-policies-v1 --dimensions=1024 --metric=cosine"},
-  "ai":{"binding":"AI"},
-  "vectorize":[{"binding":"POLICIES","index_name":"clara-uk-policies-v1"}],
+  "ai": { "binding": "AI" },
+  "vectorize": [
+    { "binding": "POLICIES", "index_name": "clara-uk-policies-v1" },
+  ],
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "preview_urls": false,
@@ -11,7 +12,7 @@
   "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
   "observability": { "enabled": false },
   "durable_objects": {
-    "bindings": [{ "name": "LIMITS", "class_name": "Quota" }]
+    "bindings": [{ "name": "LIMITS", "class_name": "Quota" }],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
 }

@@ -1,0 +1,392 @@
+[
+  {
+    "id": "SHP-01",
+    "document": "Delivery and missing parcels",
+    "topic": "Where we deliver",
+    "text": "We ship clothing, accessories and homeware to UK residential and business addresses, including Northern Ireland. We currently exclude PO boxes, BFPO, the Channel Islands, the Isle of Man and overseas addresses. Enter your postcode before payment to see available services. We cannot switch an existing order to international delivery.",
+    "source": "policies/uk/01-delivery.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "SHP-02",
+    "document": "Delivery and missing parcels",
+    "topic": "Prices and delivery dates",
+    "text": "| Service | Charge per order | Typical arrival after dispatch |\n|---|---|---|\n| Standard | £3.95 below £60, free at £60 or more | 3–5 working days |\n| Express, eligible postcodes only | £6.95 | Next working day |\n| Highlands, islands and Northern Ireland | Standard rates | 5–7 working days |\n\nWe calculate the threshold after discounts, before payment with gift credit. A £65 basket with a £10 voucher costs £3.95 to deliver. Returning part of an order later does not trigger a new postage charge.",
+    "source": "policies/uk/01-delivery.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "SHP-03",
+    "document": "Delivery and missing parcels",
+    "topic": "Dispatch, pre-orders and split deliveries",
+    "text": "For in-stock goods, order before 14:00 UK time on a working day for same-day dispatch. Later orders leave the next working day. An express order placed on Friday at 15:00 normally arrives Tuesday unless a bank holiday intervenes.\n\nPersonalisation adds five working days before dispatch. Pre-orders follow the date on the product page. Express is unavailable for either. We may send available goods separately at no extra charge. Each parcel has its own tracking link. See RET-01 for the cancellation clock.",
+    "source": "policies/uk/01-delivery.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "SHP-04",
+    "document": "Delivery and missing parcels",
+    "topic": "Late or missing",
+    "text": "If the promised date has passed or tracking says delivered but you have no parcel, contact us immediately. Check the delivery photo, nominated neighbour and agreed safe place if convenient. We open the courier enquiry and update you within two working days. You do not need to pursue the courier yourself.\n\nIf an agreed essential date is missed, delivery is refused by us, or a reasonable additional delivery period expires, you can end the affected contract and obtain a refund without undue delay. Otherwise we agree a reasonable new deadline. Without a different agreement, delivery is due within 30 calendar days of purchase.",
+    "source": "policies/uk/01-delivery.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "SHP-05",
+    "document": "Delivery and missing parcels",
+    "topic": "Disputed handover",
+    "text": "A doorstep photo alone does not settle a missing-parcel claim. We check who accepted the parcel and what you authorised. If you personally appointed an independent carrier or dispute an agreed safe place, a specialist reviews the evidence before deciding responsibility. For an opened parcel with missing contents see DMG-02.",
+    "source": "policies/uk/01-delivery.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "RET-01",
+    "document": "Returns and changes of mind",
+    "topic": "Online cancellation rights",
+    "text": "For eligible online goods, tell us you wish to cancel at any time from purchase through 14 calendar days after receipt. No reason is required. For goods bought together in one order and delivered separately, count from the last delivery. Send the goods back within a further 14 calendar days after giving notice. Keep proof of posting.\n\nFor example, if the last parcel arrives on 3 June, give notice by 17 June. If you notify us on 17 June, post by 1 July. A parcel reaching us later still qualifies if posted on time. If cancellation information was missing, ask for a review because a longer period can apply.",
+    "source": "policies/uk/02-returns.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "RET-02",
+    "document": "Returns and changes of mind",
+    "topic": "Trying things on",
+    "text": "You may inspect goods as you would in a shop. Trying a coat indoors is fine. Wearing it to an event goes further. We may deduct proven loss in value from excessive handling where legally permitted. A missing swing tag or opened delivery box alone does not automatically defeat cancellation rights.",
+    "source": "policies/uk/02-returns.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "RET-03",
+    "document": "Returns and changes of mind",
+    "topic": "Our extended 30-day offer",
+    "text": "For standard stock, including sale items, we also accept change-of-mind returns posted within 30 calendar days after final delivery. During this voluntary extension, items must be unworn apart from indoor fitting, unwashed, complete and with original tags attached. Shoes need their undamaged shoe box. Put the box inside a mailing bag.\n\nA dress first reported on day 24 with tags removed falls outside this offer. A broken zip requires a fault assessment under DMG-03 even after day 30. A timely RET-01 cancellation keeps its own posting deadline.",
+    "source": "policies/uk/02-returns.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "RET-04",
+    "document": "Returns and changes of mind",
+    "topic": "Exceptions",
+    "text": "We exclude clearly personalised goods such as embroidered initials and goods made to individual measurements from change-of-mind returns. Selecting a standard colour or size does not make a garment bespoke. A sealed item genuinely unsuitable for return for health or hygiene reasons, such as sealed pierced earrings, is excluded once its hygiene seal is broken. Opening the outer parcel is fine.\n\nThese exclusions never remove remedies for defects, wrong items or inaccurate descriptions. For a monogram we stitched incorrectly, see DMG-05.",
+    "source": "policies/uk/02-returns.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "RET-05",
+    "document": "Returns and changes of mind",
+    "topic": "Sending items back",
+    "text": "Use the returns page or email support for a free tracked UK label or QR code. Include the order reference and the items being returned. A clear cancellation email counts even if the portal fails. Use one label per parcel and request another for a separate box. If you choose your own carrier for a change of mind, you pay its charge. For faulty goods we cover reasonable return costs. See REF-01 for payment timing.",
+    "source": "policies/uk/02-returns.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "REF-01",
+    "document": "Refunds and payment adjustments",
+    "topic": "When we issue payment",
+    "text": "For an online change-of-mind cancellation, we aim to issue payment within five working days of receiving the goods or proof you sent them, whichever arrives first. We refund without undue delay and within 14 calendar days of that earlier event. If we offered collection or there is nothing to return, count from cancellation notice. An inspection queue cannot extend the legal deadline.\n\nFor our voluntary extended returns, we issue payment within five working days after receiving eligible goods. For a statutory fault rejection, we refund without undue delay and within 14 calendar days after agreeing you are entitled to a refund. See DMG-03 for remedies.",
+    "source": "policies/uk/03-refunds.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "REF-02",
+    "document": "Refunds and payment adjustments",
+    "topic": "Delivery fees",
+    "text": "For a full eligible cancellation we refund the cheapest standard outward delivery available when you ordered. If standard cost £3.95 and you chose £6.95 express, the refundable delivery amount is £3.95. If standard was free, the express upgrade is not refunded for a change of mind.\n\nFor a partial change-of-mind return we retain delivery charges that would still have applied to the items you kept. We refund any difference in standard charges in your favour. If our mistake or a fault makes the entire order unusable, we refund the full delivery charge, including express. Ask us to review missed paid delivery promises separately.",
+    "source": "policies/uk/03-refunds.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "REF-03",
+    "document": "Refunds and payment adjustments",
+    "topic": "How the money returns",
+    "text": "We use the original payment methods unless you expressly agree otherwise. We charge no refund fee. For split payments we restore each method in proportion to its contribution, rounding to the nearest penny and balancing on the card. A £40 refund from an order paid 75% by card and 25% by gift credit returns £30 to the card and £10 to gift credit.\n\nAn expired card usually routes through the issuer to the replacement account. If the payment bounces, we verify an alternative securely. Never send card numbers in chat. For instalments, continue following your provider’s schedule until it confirms adjustments.",
+    "source": "policies/uk/03-refunds.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "REF-04",
+    "document": "Refunds and payment adjustments",
+    "topic": "Discounts and gifts",
+    "text": "We refund the discounted line price shown on your receipt. A £20 basket discount across goods priced £60 and £40 reduces their refundable prices to £48 and £32. If a free promotional gift depended on a qualifying purchase, return it with a full cancellation. Contact us if it has been used or misplaced so we can review the circumstances.\n\nGift recipients may request an exchange with a gift receipt under EXC-04. A cash refund goes back to the purchaser’s original payment method.",
+    "source": "policies/uk/03-refunds.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "REF-05",
+    "document": "Refunds and payment adjustments",
+    "topic": "Issued but missing",
+    "text": "Allow up to five working days for a bank to display an issued refund. If it is missing, contact us with the refund date and order reference. We check the payment record and provide a trace reference where available. A dispatch record alone cannot confirm payment.",
+    "source": "policies/uk/03-refunds.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "EXC-01",
+    "document": "Exchanges, sizes and gifts",
+    "topic": "What can be swapped",
+    "text": "For 30 calendar days after final delivery, send back eligible clothing or footwear for another standard size or colour of the same style. Goods must be unworn apart from indoor fitting, unwashed, tagged and complete. Footwear needs the original undamaged box. RET-04 exclusions apply. For the wrong size sent by us, use DMG-02.",
+    "source": "policies/uk/04-exchanges.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "EXC-02",
+    "document": "Exchanges, sizes and gifts",
+    "topic": "Price changes",
+    "text": "One same-style exchange per original item includes a free UK return label and free standard redelivery. We honour the original price for another size in the same colour even if the sale has ended. A different colour must have the same current selling price as the original colour. For a different price or style, request a return and place a separate order. We never debit a price difference automatically.",
+    "source": "policies/uk/04-exchanges.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "EXC-03",
+    "document": "Exchanges, sizes and gifts",
+    "topic": "Stock and deadlines",
+    "text": "Tell us the desired variant before posting. We check stock when the return passes inspection and aim to dispatch within three working days. A request does not reserve stock. If your variant sells out, we refund the eligible item under REF-03 unless you choose another available variant. We do not issue compulsory store credit.\n\nFor a second size change, return the replacement and reorder. We accept eligible replacements posted within the later of the original 30-day window or 14 calendar days after replacement delivery. Any applicable statutory rights continue separately.",
+    "source": "policies/uk/04-exchanges.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "EXC-04",
+    "document": "Exchanges, sizes and gifts",
+    "topic": "Gifts and sets",
+    "text": "With a gift receipt, the recipient may arrange an eligible variant exchange without seeing the purchaser’s payment details. We verify the replacement address privately. If the item is unavailable, we tell the recipient before processing a refund to the purchaser.\n\nReturn a matching set sold as one product in full for a voluntary exchange. Separately priced pieces can be exchanged individually. If one piece is defective, contact support before returning the whole set.",
+    "source": "policies/uk/04-exchanges.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "CAN-01",
+    "document": "Order cancellation and amendments",
+    "topic": "Stopping dispatch",
+    "text": "Use Cancel in your account or email support with your order reference and the items you wish to cancel. Guest customers can email directly. A clear statement is sufficient. You can also use the model form below. We try to stop packing requests received within 30 minutes of confirmation. Even within this window, dispatch may have started.\n\nThe 30 minutes describe warehouse processing only. You can still exercise applicable online cancellation rights under RET-01 after that point. Keep a copy of your message.",
+    "source": "policies/uk/05-cancellations.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "CAN-02",
+    "document": "Order cancellation and amendments",
+    "topic": "Already dispatched",
+    "text": "If we cannot intercept a parcel, we record the cancellation notice and send return instructions. If the parcel is already with you, post within 14 calendar days of notice. If it arrives after notice, we allow 14 calendar days from receipt to post it back. If the courier returns it directly, keep the tracking record. Refund timing follows REF-01.",
+    "source": "policies/uk/05-cancellations.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "CAN-03",
+    "document": "Order cancellation and amendments",
+    "topic": "Personalisation and pre-orders",
+    "text": "As a courtesy we cancel a clearly personalised order in full if our workshop confirms cutting or embroidery has not begun. Once production starts, a change of mind does not qualify. If we made an error or miss an essential agreed date, contact us under DMG-05 or SHP-04.\n\nA standard pre-order may be cancelled before dispatch even if you reserved it several weeks ago. A mixed basket can be cancelled by line. Keeping an embroidered tote does not prevent cancelling a standard jacket.",
+    "source": "policies/uk/05-cancellations.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "CAN-04",
+    "document": "Order cancellation and amendments",
+    "topic": "Address or item edits",
+    "text": "Before packing, support can check whether a spelling or flat-number correction is possible after identity verification. A different recipient, postcode or payment method requires cancellation and a new order where eligible. We cannot promise redirection after dispatch. If you suspect account misuse, contact support immediately and change your password.",
+    "source": "policies/uk/05-cancellations.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "CAN-05",
+    "document": "Order cancellation and amendments",
+    "topic": "Optional cancellation form",
+    "text": "To Alder & Row Studio Ltd, 18 Sample Loom Yard, Leeds LS1 0ZZ, UK, support@alderrow.example\n\nI give notice that I cancel my contract for the following goods ____. Ordered on ____ and received on ____ if applicable. Name ____. Address ____. Date ____. Signature ____ for paper submissions only.\n\nThis retailer and all contact details are fictional. Use sample data only.",
+    "source": "policies/uk/05-cancellations.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "DMG-01",
+    "document": "Damaged, faulty, missing or incorrect goods",
+    "topic": "If something arrives damaged",
+    "text": "Stop using anything unsafe. Keep children away from broken glass or sharp fittings. Do not post hazardous fragments. Contact support for safe collection or disposal instructions. We cover reasonable return costs for faulty or incorrectly supplied goods.\n\nPlease report visible damage within 48 hours if practical so we can check courier records. This is a request for early evidence. Reporting later does not end your rights. Share the order reference, description and, where safe, a photo of the damage. If photos or packaging are unavailable, we can arrange inspection or accept other evidence of purchase.",
+    "source": "policies/uk/06-damaged-goods.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "DMG-02",
+    "document": "Damaged, faulty, missing or incorrect goods",
+    "topic": "Wrong or missing contents",
+    "text": "Check the dispatch email for separate shipments. If a listed item is absent, tell us which parcel arrived and what it contained. We check packing records and update you within two working days. For a completely missing parcel see SHP-04.\n\nIf we sent the wrong size, colour or product, we arrange a free return and discuss a correct replacement or applicable refund. This does not use your voluntary exchange allowance. If we sent the size ordered but the fit is wrong, EXC-01 applies unless the description or measurements were inaccurate.",
+    "source": "policies/uk/06-damaged-goods.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "DMG-03",
+    "document": "Damaged, faulty, missing or incorrect goods",
+    "topic": "Choosing a remedy",
+    "text": "Goods must be of satisfactory quality, fit for purpose and as described. For ordinary goods you can normally reject a faulty item for a full refund within 30 calendar days starting the day after delivery. You may instead ask for repair or replacement. Reporting a fault alone does not necessarily communicate rejection. Tell us which remedy you want.\n\nAfter the initial rejection period, you can normally choose repair or replacement unless your choice is impossible or disproportionate compared with the alternative. We bear the necessary costs and must complete the remedy in reasonable time without significant inconvenience.\n\nIf one repair or replacement fails, both options are unavailable, or the remedy takes too long or causes significant inconvenience, you can generally choose a suitable price reduction or final rejection. For our goods we make no deduction for use on final rejection within six months. A reasonable use deduction may apply later. See REF-01 for refund timing.",
+    "source": "policies/uk/06-damaged-goods.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "DMG-04",
+    "document": "Damaged, faulty, missing or incorrect goods",
+    "topic": "The repair clock and evidence",
+    "text": "If you request or agree to repair or replacement within the initial rejection period, the clock pauses. If the goods still fail to conform when returned, you normally have the remaining period or seven days after receiving them back, whichever is longer, to exercise short-term rejection.\n\nFor repair, replacement and subsequent remedies, a fault appearing within six months is generally presumed present at delivery unless we show otherwise or that presumption is incompatible with the goods or fault. After six months, we may ask for evidence of an underlying defect. Six months is not a claim deadline. Warranty expiry also does not end statutory rights.",
+    "source": "policies/uk/06-damaged-goods.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "DMG-05",
+    "document": "Damaged, faulty, missing or incorrect goods",
+    "topic": "Personalised, discounted and used products",
+    "text": "If you requested initials AR and we stitched RA, the personalised exclusion does not apply to our error. If the finished initials match your approved spelling, a change of preference is covered by CAN-03.\n\nA reduced-price jacket sold with a clearly disclosed cuff mark cannot normally be rejected for that same mark. An unrelated faulty zip still qualifies for assessment. Normal wear, accidental damage and misuse are assessed separately from an inherent defect. Refer safety incidents, injuries and disputed causes to a specialist.",
+    "source": "policies/uk/06-damaged-goods.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "WAR-01",
+    "document": "Alder & Row repair guarantee",
+    "topic": "Coverage",
+    "text": "Alder & Row Studio Ltd provides a free 12-month repair guarantee from original delivery for our own-label bags, belts and non-electrical home textiles sold directly through our UK shop and delivered within the UK. Sale items and gifts qualify. The guarantee follows the item with proof of purchase.\n\nClothing, footwear, jewellery, ceramics and third-party brands fall outside this additional guarantee. You can still bring a statutory claim against us as seller for any product under DMG-03. This guarantee does not affect your legal rights.",
+    "source": "policies/uk/07-warranty.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "WAR-02",
+    "document": "Alder & Row repair guarantee",
+    "topic": "Defects and exclusions",
+    "text": "We cover failures of materials or workmanship during ordinary use, including a bag seam opening, a buckle detaching or a throw unravelling despite following care instructions. We exclude cosmetic wear, accidental cuts, overloading and damage caused by incorrect washing or third-party alterations. An unrelated alteration does not automatically disqualify a separate defect.\n\nA strap tearing along an intact seam under ordinary use can qualify. A strap cut by a sharp object usually does not. If the cause is unclear, ask us to inspect it.",
+    "source": "policies/uk/07-warranty.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "WAR-03",
+    "document": "Alder & Row repair guarantee",
+    "topic": "How to claim",
+    "text": "Email support@alderrow.example or write to Alder & Row Studio Ltd, 18 Sample Loom Yard, Leeds LS1 0ZZ, UK, within the guarantee period. Provide the product, proof of purchase and description. A gift receipt or other credible evidence is acceptable. Timely notification preserves the claim while we inspect. All contact details are fictional.\n\nWe arrange free UK collection or prepaid postage and aim to decide within five working days of receipt. We aim to repair within 15 working days of receipt. If repair is impractical, we offer an equivalent replacement with your agreement or refund the price paid. If we expect a delay, we contact you with options.",
+    "source": "policies/uk/07-warranty.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "WAR-04",
+    "document": "Alder & Row repair guarantee",
+    "topic": "Repeat failures",
+    "text": "Repairs and replacements carry the longer of the remaining guarantee or 90 calendar days from redelivery. For example, a replacement supplied in month eleven receives at least 90 days. If the same defect recurs, request a specialist review. You need not accept repeated repairs before asking about statutory remedies under DMG-03.",
+    "source": "policies/uk/07-warranty.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "PRI-01",
+    "document": "Privacy and customer support",
+    "topic": "Who handles your information",
+    "text": "Alder & Row Studio Ltd, 18 Sample Loom Yard, Leeds LS1 0ZZ, UK, is the fictional controller for this example shop. Contact privacy@alderrow.example for privacy requests. These addresses are illustrative. This document describes a proposed retailer and is not the privacy notice for the live Clara AI demo. Use fictional details only in the demo.",
+    "source": "policies/uk/08-privacy.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "PRI-02",
+    "document": "Privacy and customer support",
+    "topic": "What we collect and why",
+    "text": "| Purpose | Information | Lawful basis |\n|---|---|---|\n| Fulfil purchases, deliveries and returns | Contact details, delivery address, items and payment reference | Contract |\n| Keep accounting records | Invoice details and transaction totals | Legal obligation |\n| Investigate fraud and protect accounts | Login events, device data and transaction patterns | Legitimate interests in preventing misuse |\n| Review service quality | Minimised support transcripts and issue categories | Legitimate interests in improving support |\n| Send optional promotional email or use optional analytics cookies | Email preferences or device identifiers | Consent |\n\nYou can check out as a guest. Without delivery and payment details we cannot fulfil an order. Our payment provider handles full card details. We receive a transaction reference and masked payment information. Declining marketing or optional analytics has no effect on purchases.",
+    "source": "policies/uk/08-privacy.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "PRI-03",
+    "document": "Privacy and customer support",
+    "topic": "Support and disclosure",
+    "text": "We share necessary details with payment providers, couriers, hosting and support suppliers. We disclose records to authorities when legally required. Where information travels outside the UK we use applicable adequacy arrangements or appropriate safeguards such as approved contractual clauses. Ask the privacy team for details.\n\nAn order number alone does not prove identity. Before sharing a private address or changing an order, we verify through a signed-in account or a secure link to the registered email. Gift recipients can receive exchange help without seeing the purchaser’s address or payment details. Never put passwords, full card details, one-time codes or identity documents in chat.",
+    "source": "policies/uk/08-privacy.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "PRI-04",
+    "document": "Privacy and customer support",
+    "topic": "AI assistance and human review",
+    "text": "Our proposed assistant uses questions and relevant store information to suggest replies. We minimise personal details before sending questions to an AI supplier. Customers can request a person. A specialist reviews disputed eligibility, suspected fraud and contested refunds. The assistant does not make final decisions with legal or similarly significant effects on its own.",
+    "source": "policies/uk/08-privacy.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "PRI-05",
+    "document": "Privacy and customer support",
+    "topic": "Retention",
+    "text": "Keep invoices for six years after the financial year they relate to, routine support chats for 90 days after closure, claim photos for 30 days after resolution and security logs for 12 months. Delete or anonymise these records afterwards unless a legal hold or unresolved dispute requires longer retention. Restrict held records and review them every six months.\n\nClosing an account removes the active profile once open orders are resolved. Required accounting records remain restricted. We retain a minimal suppression record to honour marketing opt-outs.",
+    "source": "policies/uk/08-privacy.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  },
+  {
+    "id": "PRI-06",
+    "document": "Privacy and customer support",
+    "topic": "Your choices",
+    "text": "You may ask for access, correction, erasure, restriction or portability where applicable. You may object to legitimate-interest processing and stop direct marketing at any time. Withdraw consent through preferences or unsubscribe in any promotional email. Withdrawal does not affect earlier lawful processing.\n\nContact us in writing or through support. We normally respond within one month and may request proportionate identity checks. For complex or numerous requests we may extend by up to two further months, explaining why within the first month. If we cannot fulfil a request, we explain the reason and review options. You may complain to the UK Information Commissioner’s Office at [ico.org.uk](https://ico.org.uk/).",
+    "source": "policies/uk/08-privacy.md",
+    "market": "UK",
+    "version": "1.0",
+    "status": "draft"
+  }
+]
