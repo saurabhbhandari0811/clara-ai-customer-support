@@ -211,6 +211,35 @@
         padding-top: 25px;
       }
     }
+    #comparison {
+      margin: 16px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    #comparison:empty {
+      display: none;
+    }
+    #comparison button {
+      border-radius: 14px;
+      text-align: left;
+      padding: 14px;
+      line-height: 1.5;
+    }
+    #comparison strong {
+      display: block;
+      font-size: 17px;
+    }
+    #comparison [aria-pressed="true"] {
+      background: #e1ecff;
+      border-color: #205bed;
+      color: #153fa4;
+    }
+    .score small {
+      display: block;
+      font: 12px system-ui;
+      text-align: right;
+    }
   </style>
   <header>
     <nav><strong>Clara AI</strong><a href="./">← Back to chat</a></nav>
@@ -236,10 +265,12 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
     </form>
     <div id="status" role="status">Ready to search</div>
     <small
-      >BGE-M3 · 1,024 dimensions · Cosine similarity from −1 to 1. Higher scores
-      mean closer matches. Even unrelated questions can have a top
-      result.</small
+      >Vectorize compares embeddings. BGE Reranker reads each section with the
+      question. Hybrid combines both ranks and adds 0.05 for a matching policy
+      title when one English subject is recognised. Compare positions, since
+      scores use different scales. None is a confidence percentage.</small
     >
+    <div id="comparison"></div>
     <div id="results"></div>
     <p>
       <small
@@ -260,7 +291,9 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
       el.className = cls;
       return el;
     }
+    const comparison = document.querySelector("#comparison");
     function clearResults() {
+      comparison.replaceChildren();
       results.replaceChildren();
       msg.textContent = "Ready to search";
     }
@@ -283,23 +316,78 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
       };
       document.querySelector("#examples").append(b);
     }
-    function card(hit) {
+    function display(hits, reranker) {
+      if (!hits.length) {
+        msg.textContent = "No matches returned.";
+        return;
+      }
+      const stages = [hits];
+      if (reranker) {
+        stages.push(
+          [...hits].sort(
+            (a, b) => (a.modelRank ?? a.newRank) - (b.modelRank ?? b.newRank),
+          ),
+        );
+        if (hits.every((h) => Number.isFinite(h.fusion)))
+          stages.push([...hits].sort((a, b) => a.newRank - b.newRank));
+      }
+      function draw(stage) {
+        comparison.replaceChildren();
+        if (reranker)
+          stages.forEach((list, i) => {
+            const btn = element(
+              "button",
+              ["1 · Vectorize", "2 · BGE reranker", "3 · Hybrid"][i],
+            );
+            btn.append(
+              element("strong", list[0].id + " first"),
+              element("span", list[0].topic),
+            );
+            btn.setAttribute("aria-pressed", String(i === stage));
+            btn.onclick = () => {
+              draw(i);
+              comparison.children[i].focus();
+            };
+            comparison.append(btn);
+          });
+        msg.textContent = reranker
+          ? "Same " + hits.length + " sections · Select a ranking to compare"
+          : "Reranking unavailable · Showing original Vectorize results";
+        results.replaceChildren(
+          ...stages[stage].map((hit, i) => card(hit, stage, i + 1)),
+        );
+      }
+      draw(stages.length - 1);
+    }
+    function card(hit, stage, rank) {
       const box = element("details", ""),
         head = element("summary", ""),
         title = element("span", "", "topic"),
-        score = element("span", hit.score.toFixed(5), "score");
-      box.open = hit.rank === 1;
+        score = element(
+          "span",
+          [hit.score, hit.relevance, hit.fusion][stage].toFixed(5),
+          "score",
+        );
+      box.open = rank === 1;
       title.append(
         element("small", hit.id + " · " + hit.document),
         element("strong", hit.topic),
       );
-      const track = element("span", "", "track"),
-        fill = element("span", "");
-      fill.style.width = 50 + 50 * hit.score + "%";
-      track.append(fill);
-      score.append(track);
-      score.title = "Cosine similarity " + hit.score;
-      head.append(element("span", String(hit.rank), "rank"), title, score);
+      if (hit.modelRank)
+        title.append(
+          element(
+            "small",
+            "Ranks " +
+              hit.rank +
+              " → " +
+              hit.modelRank +
+              " → " +
+              hit.newRank +
+              (hit.subjectMatch ? " · Title +0.05" : ""),
+          ),
+        );
+      score.append(element("small", ["Cosine", "Relevance", "Hybrid"][stage]));
+      head.append(element("span", String(rank), "rank"), title, score);
       const link = element("a", "Open source policy ↗");
       link.href =
         "https://github.com/saurabhbhandari0811/clara-ai-customer-support/blob/main/" +
@@ -314,7 +402,8 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
       if (!q.value.trim() || submit.disabled) return;
       const input = q.value.trim();
       clearResults();
-      msg.textContent = "Embedding your question and searching Vectorize…";
+      msg.textContent =
+        "Searching Vectorize and reranking the closest sections…";
       for (const field of form.elements) field.disabled = true;
       try {
         const r = await fetch(
@@ -333,13 +422,8 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
           return;
         }
         if (!r.ok) throw Error();
-        const { hits } = await r.json();
-        results.replaceChildren(...hits.map(card));
-        msg.textContent = hits.length
-          ? "Top " +
-            hits.length +
-            " · Vectorize ranking · Select a section to inspect"
-          : "No matches returned.";
+        const { hits, reranker } = await r.json();
+        display(hits, reranker);
       } catch {
         msg.textContent = "Search unavailable. Please retry in a moment.";
       } finally {

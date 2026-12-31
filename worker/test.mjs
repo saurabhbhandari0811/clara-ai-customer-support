@@ -392,3 +392,19 @@ test("partial, duplicate or failed reranking retains original results", async ()
     assert.ok(hits.every((h) => !h.newRank));
   }
 });
+import { combine } from "./retrieve.mjs";
+test("title bonus only applies to a single recognised subject", () => {
+  for (const [question, first] of [
+    ["What does shipping cost?", 2],
+    ["Are delivery fees refunded?", 1],
+    ["Is this allowed?", 1],
+  ]) {
+    const pair = [
+      "Refunds and payment adjustments",
+      "Delivery and missing parcels",
+    ].map((document, i) => ({ document, rank: i + 1, newRank: i + 1 }));
+    combine(question, pair);
+    assert.equal(pair[0].newRank, first);
+    assert.equal(pair[0].modelRank, 1);
+  }
+});

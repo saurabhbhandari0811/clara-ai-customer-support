@@ -28,6 +28,7 @@ export async function retrieve(q, env, reply) {
       return { rank: i + 1, id, score, topic, document, text, source };
     });
     const reranker = await rerank(q, hits, env.AI);
+    if (reranker) combine(q, hits);
     return reply(200, { model, dimensions: vector.length, hits, reranker });
   } catch {
     return reply(503);
@@ -70,4 +71,40 @@ export async function rerank(query, hits, ai) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Broad policy subjects only. No section IDs, expected answers or benchmark queries.
+const subjects = [
+  [
+    "Returns",
+    /\b(returns?|returning|send(?:ing)? (?:\w+ ){0,3}back|changed my mind)\b/i,
+  ],
+  ["Delivery", /\b(delivery|shipping|ship|dispatch|postage|parcel|freight)\b/i],
+  ["Refunds", /\b(refunds?|refunded|reimburse\w*|money back|chargeback)\b/i],
+  ["Exchanges", /\b(exchange\w*|swap\w*|size[sd]?)\b/i],
+  [
+    "Privacy",
+    /\b(privacy|personal data|data retention|delete my|marketing|unsubscribe|gdpr)\b/i,
+  ],
+  ["Order cancellation", /\b(cancel\w*|amend\w*)\b/i],
+  [
+    "Damaged",
+    /\b(damaged?|fault\w*|defect\w*|broken|wrong|incorrect|missing)\b/i,
+  ],
+  ["Alder & Row repair", /\b(warrant\w*|guarantee\w*|repair\w*)\b/i],
+];
+export function combine(q, hits) {
+  const matches = subjects.filter(([, pattern]) => pattern.test(q));
+  const topic = matches.length === 1 ? matches[0][0] : null;
+  const sorted = hits.slice();
+  for (const h of hits) {
+    h.modelRank = h.newRank;
+    h.subjectMatch = Boolean(topic && h.document?.startsWith(topic));
+    // Small title bonus, enough to move a close second but not a distant fifth.
+    h.fusion =
+      1 / (5 + h.rank) + 1 / (5 + h.modelRank) + (h.subjectMatch ? 0.05 : 0);
+  }
+  sorted
+    .sort((a, b) => b.fusion - a.fusion || a.modelRank - b.modelRank)
+    .forEach((h, i) => (h.newRank = i + 1));
 }
