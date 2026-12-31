@@ -1,6 +1,7 @@
 {
   "name": "clara-ai-customer-support",
   "main": "worker/index.mjs",
+  "ai": { "binding": "AI" },
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "preview_urls": false,
