@@ -30,7 +30,11 @@ export async function loadPolicies(env, store) {
     await store.put("offset", offset + batch.length);
     return { submitted: offset + batch.length };
   }
-  const saved = await env.POLICIES.getByIds(rows.map((r) => r.id));
+  const saved = [];
+  for (let i = 0; i < rows.length; i += 20)
+    saved.push(
+      ...(await env.POLICIES.getByIds(rows.slice(i, i + 20).map((r) => r.id))),
+    );
   const verified = rows.filter((r) =>
     saved.some(
       (x) =>
