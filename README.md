@@ -1,7 +1,7 @@
 # Clara AI
 
 **[Launch Clara AI →](https://saurabhbhandari0811.github.io/clara-ai-customer-support/)** · Free demo · No sign-in or API key required
-[Open Knowledge Retrieval Lab](https://saurabhbhandari0811.github.io/clara-ai-customer-support/retrieval.html) · Compare the five closest UK draft sections in Vectorize, BGE and hybrid order. This separate demo uses BGE-M3 and no Gemini calls.
+[Open Knowledge Retrieval Lab](https://saurabhbhandari0811.github.io/clara-ai-customer-support/retrieval.html) · Compare the five closest UK draft sections in Vectorize, BGE and hybrid order. Search uses no Gemini calls. Select **Generate a cited answer with Gemini** to send the question and the five sections to Gemini. Each claim has an expandable source. The Worker verifies the quoted text and section ID. Users should still check the interpretation.
 
 
 Track a sample order, check return eligibility or ask about shipping. Try “Where is order #10482?” or “मेरे ऑर्डर #10482 की स्थिति क्या है?”

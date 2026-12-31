@@ -429,3 +429,45 @@ test("grounding requires a quote from the exact cited section", async () => {
     assert.equal(await run([{ ...claim, id }]), null);
   assert.equal(await run([{ ...claim, quote: "Unlimited returns." }]), null);
 });
+test("lab only sends retrieved facts to Gemini on opt-in and preserves hits on quota denial", async () => {
+  const envLab = {
+    ...env,
+    AI: { run: async () => ({ data: [Array(1024).fill(0.1)] }) },
+    POLICIES: {
+      query: async () => ({
+        matches: [
+          {
+            id: "SHP-01",
+            score: 0.5,
+            metadata: {
+              text: "We deliver within the UK.",
+              market: "UK",
+              version: "1.0",
+              status: "draft",
+            },
+          },
+        ],
+      }),
+    },
+  };
+  for (const answer of [false, true]) {
+    const req = new Request(
+      "https://example.org/retrieve",
+      request({ q: "Shipping?", answer }),
+    );
+    const calls = [];
+    const response = await handle(
+      req,
+      envLab,
+      (usage) => {
+        calls.push(usage);
+        return usage === "search" ? true : "daily";
+      },
+      () => assert.fail(),
+    );
+    const data = await response.json();
+    assert.deepEqual(calls, answer ? ["search", "gemini"] : ["search"]);
+    assert.equal(data.hits[0].id, "SHP-01");
+    assert.equal(Boolean(data.answerError), answer);
+  }
+});

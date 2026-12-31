@@ -240,6 +240,44 @@
       font: 12px system-ui;
       text-align: right;
     }
+    #answer:not(:empty) {
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid #bccef9;
+      border-radius: 18px;
+      background: white;
+    }
+    #answer h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    #answer p {
+      color: #13244a;
+      margin: 12px 0;
+    }
+    #answer details {
+      padding: 10px;
+      background: #f5f8ff;
+    }
+    #answer summary {
+      color: #164ec1;
+      font-size: 14px;
+      justify-content: space-between;
+    }
+    #answer blockquote {
+      margin: 12px 0;
+      padding-left: 12px;
+      border-left: 3px solid #668dee;
+    }
+    #opt {
+      display: block;
+      margin: 18px 0 8px;
+    }
+    #generate {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
   </style>
   <header>
     <nav><strong>Clara AI</strong><a href="./">← Back to chat</a></nav>
@@ -256,13 +294,20 @@
       <textarea id="question" rows="3" required maxlength="500" dir="auto">
 Can I send back a shirt embroidered with my daughter's name?</textarea>
       <div class="row" id="examples"></div>
+      <label id="opt"
+        ><input type="checkbox" id="generate" /> Generate a cited answer with
+        Gemini</label
+      >
       <div class="row actions">
         <small
           >Use fictional details only. Search sends your question to Cloudflare
-          Workers AI and queries Vectorize. No Gemini calls.</small
+          Workers AI and queries Vectorize. Opting in also sends your question
+          and policy excerpts to Google Gemini. Google may use free-tier inputs
+          to improve products. One shared Gemini call per answer.</small
         ><button type="submit">Search policies</button>
       </div>
     </form>
+    <section id="answer" aria-live="polite"></section>
     <div id="status" role="status">Ready to search</div>
     <small
       >Vectorize compares embeddings. BGE Reranker reads each section with the
@@ -292,7 +337,50 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
       return el;
     }
     const comparison = document.querySelector("#comparison");
+    const answer = document.querySelector("#answer"),
+      opt = document.querySelector("#generate");
+    opt.onchange = () => {
+      clearResults();
+      submit.textContent = opt.checked
+        ? "Search and answer"
+        : "Search policies";
+    };
+    function renderAnswer(data) {
+      if (data.answerError) {
+        answer.textContent = data.answerError;
+        return;
+      }
+      if (!data.claims?.length) {
+        answer.textContent =
+          "The retrieved sections don’t provide enough evidence for an answer.";
+        return;
+      }
+      answer.append(element("h2", "Gemini answer · UK draft policies"));
+      for (const claim of data.claims) {
+        const h = data.hits.find((x) => x.id === claim.id);
+        const details = element("details", "");
+        const link = element("a", "Read source policy ↗");
+        link.href =
+          "https://github.com/saurabhbhandari0811/clara-ai-customer-support/blob/main/" +
+          h.source;
+        link.target = "_blank";
+        link.rel = "noopener";
+        details.append(
+          element("summary", h.id + " · " + h.topic),
+          element("blockquote", claim.quote),
+          link,
+        );
+        answer.append(element("p", claim.claim), details);
+      }
+      answer.append(
+        element(
+          "small",
+          "Expand a citation to check the exact wording. AI can misinterpret policies.",
+        ),
+      );
+    }
     function clearResults() {
+      answer.replaceChildren();
       comparison.replaceChildren();
       results.replaceChildren();
       msg.textContent = "Ready to search";
@@ -411,8 +499,8 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ q: input }),
-            signal: AbortSignal.timeout(20000),
+            body: JSON.stringify({ q: input, answer: opt.checked }),
+            signal: AbortSignal.timeout(35000),
             credentials: "omit",
             redirect: "error",
           },
@@ -422,7 +510,9 @@ Can I send back a shirt embroidered with my daughter's name?</textarea>
           return;
         }
         if (!r.ok) throw Error();
-        const { hits, reranker } = await r.json();
+        const data = await r.json();
+        const { hits, reranker } = data;
+        if (opt.checked) renderAnswer(data);
         display(hits, reranker);
       } catch {
         msg.textContent = "Search unavailable. Please retry in a moment.";
